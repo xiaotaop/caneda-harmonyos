@@ -1665,12 +1665,20 @@ namespace Caneda
             }
         }
 
+        // ngspice write can separate ASCII points with empty lines.
+        const auto readValueLine = [file]() {
+            QString line = file->readLine();
+            while (!line.isNull() && line.trimmed().isEmpty())
+                line = file->readLine();
+            return line;
+        };
+
         // Read the data
         if(real) {
             // The data is of type real
             for(int i = 0; i < npoints; i++){
                 for(int j = 0; j < nvars; j++){
-                    QString line = file->readLine();
+                    QString line = readValueLine();
                     dataSamples[j][i] = line.split("\t").last().toDouble();
                 }
             }
@@ -1695,7 +1703,7 @@ namespace Caneda
             // magnitude and phase data.
             for(int i = 0; i < npoints; i++){
                 for(int j = 0; j < nvars; j++){
-                    QString line = file->readLine();
+                    QString line = readValueLine();
                     QStringList tok = line.split("\t");
                     line = tok.last();  // Get the complex numeric data
                     tok = line.split(",");  // Split real and imaginary part
