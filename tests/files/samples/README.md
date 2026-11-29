@@ -13,7 +13,9 @@
 
 ## 数值对照
 
-`expected.json` 记录检查点。RC 样例的值来自有限上升沿的闭式解，与仿真器无关；整流样例的值来自 ngspice-47 实测。
+`expected.json` 记录检查点。RC 样例的值来自有限上升沿的闭式解，与仿真器无关，可用 `tests/simulation/check_rc.py` 独立复算；整流样例的值来自 ngspice-47 实测，**目前只有这一个来源**（该电路的闭式解需要二极管指数模型），判定容差 0.3 V 已吸收约 0.094 V 的同源漂移，独立对照仍待补。
+
+另注意采样方式：本脚本取**最近的实际采样点**，容差按 `expected.json`（RC 首点 0.003 V、其余 0.01 V）；成员 B 的固定网表对照对采样**线性插值**、容差 3 mV。同一检查点两边误差不同属方法差异。检查点定义与独立性分级见 [MEMBER_C_D6_SAMPLE_EXPECTATIONS.md](../../../docs/MEMBER_C_D6_SAMPLE_EXPECTATIONS.md)。
 
 ```sh
 python3 tests/files/verify_samples.py --ngspice ngspice
