@@ -1,0 +1,36 @@
+# D6 RC interpolation error recheck (P3)
+# date: 2026-11-29 13:50:48 +0800
+# purpose: quote check_rc.py output instead of differencing two rounded display values
+# source raws: docs/evidence/b-d5/*.raw.gz, decompressed to a temp dir (not committed)
+
+## desktop-fixed.raw.gz
+$ python tests/simulation/check_rc.py --raw D:/dsh_project/qt-harmonyos/d6stage/desktop-fixed.raw
+0.500 ms: 0.000000 V, expected 0.000000 V, error 0.000000 V
+2.003 ms: 3.165218 V, expected 3.165195 V, error 0.000022 V
+4.003 ms: 4.751693 V, expected 4.751686 V, error 0.000007 V
+6.003 ms: 4.966396 V, expected 4.966394 V, error 0.000002 V
+7.000 ms: 4.987601 V, expected 4.987600 V, error 0.000001 V
+PASS: 719 points, all checkpoints within 3 mV
+
+## desktop-schematic.raw.gz
+$ python tests/simulation/check_rc.py --raw D:/dsh_project/qt-harmonyos/d6stage/desktop-schematic.raw
+FAIL: expected one real transient plot with two variables
+
+## arm64-hap.raw.gz
+$ python tests/simulation/check_rc.py --raw D:/dsh_project/qt-harmonyos/d6stage/arm64-hap.raw
+0.500 ms: 0.000000 V, expected 0.000000 V, error 0.000000 V
+2.003 ms: 3.165218 V, expected 3.165195 V, error 0.000022 V
+4.003 ms: 4.751693 V, expected 4.751686 V, error 0.000007 V
+6.003 ms: 4.966396 V, expected 4.966394 V, error 0.000002 V
+7.000 ms: 4.987601 V, expected 4.987600 V, error 0.000001 V
+PASS: 719 points, all checkpoints within 3 mV
+
+RESULT
+- desktop-fixed.raw  : 2.003 ms error = 0.000022 V (about 22 uV), PASS
+- arm64-hap.raw      : 2.003 ms error = 0.000022 V (about 22 uV), PASS
+- desktop-schematic.raw: check_rc.py cannot parse it (the schematic export saves 3 variables;
+  the checker expects the fixed netlist's 2). No value taken from this file.
+
+CONCLUSION: the 0.000022 V figure is quoted from check_rc.py output, consistent with
+Member B's record of about 22 uV. The earlier 0.000023 V came from subtracting two
+separately rounded display values (3.165218 - 3.165195).
