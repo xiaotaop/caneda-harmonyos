@@ -1,0 +1,10 @@
+QT += widgets
+TEMPLATE = lib
+CONFIG += plugin c++11
+isEmpty(QWT_INCLUDE_DIR): QWT_INCLUDE_DIR = /usr/include/qwt
+INCLUDEPATH += $$QWT_INCLUDE_DIR
+LIBS += -lqwt-qt5
+TARGET = caneda_raw_chart
+DESTDIR = $$OUT_PWD/plugins/generic
+SOURCES += probe.cpp
+OTHER_FILES += probe.json
