@@ -1,0 +1,34 @@
+# D7 leader recheck, 2026-11-30 +08:00
+# This record transcribes the command results and observed UI steps.
+
+Source: 7cf6e73687421e37fceba5fca0fbf3cf7a389fb4
+Hvigor: BUILD SUCCESSFUL, 34 tasks executed
+HAP: com.caneda.desktop 1.0.0 (1000000), x86_64, 33952372 bytes
+HAP SHA-256: 2358bc81ce64acad4ef10de1b7a4ae55c3c269c85483632561dd7e02c12aef46
+HAP ZIP entries include libs/x86_64/libcaneda.so and exclude libngspice.
+Emulator: 2in1 / x86_64, HarmonyOS 7.0.0.107(SP8DEVC00E47R1P3), API 26
+hdc install -r: install bundle successfully
+
+Open the packaged RC with io.qt.appArgsJson. Initial app PID 3622.
+Double-click R1, then double-click the Value cell for R. Enter 2000 and accept.
+View > Zoom in enlarges the schematic. View > Zoom out restores its size.
+Save as to App Storage with name 113007. The dialog applies the .xsch suffix.
+New file: /data/app/el2/100/base/com.caneda.desktop/files/113007.xsch
+Size: 3577 bytes, modified 2026-11-30 13:52:03.370004461 +0800
+SHA-256 before File > Quit: 669500cd6ee4169d85a0d578f2e65933add0d0c6a2bb1b54fb025a7b8c457d41
+File > Quit. pidof com.caneda.desktop returned empty.
+aa start -a QAbility -b com.caneda.desktop: start ability successfully, PID 4968.
+Open from App Storage > 113007.xsch. The schematic displayed with R=2000.
+SHA-256 after reopen: 669500cd6ee4169d85a0d578f2e65933add0d0c6a2bb1b54fb025a7b8c457d41
+hdc file recv: 3577 bytes. Local SHA-256 matches. XML property R is 2000.
+The packaged RC input still contains XML property R=1k.
+Simulate on the open test copy: Missing simulator backend...
+
+Historical B arm64 probe RAW replayed locally using tests/simulation/check_rc.py:
+RAW SHA-256: 1d2d6fc1f919566de543b1e6787634b54c6b1cf0f457c1c355f8cbb1ecff29f1
+0.500 ms: 0.000000 V, expected 0.000000 V, error 0.000000 V
+2.003 ms: 3.165218 V, expected 3.165195 V, error 0.000022 V
+4.003 ms: 4.751693 V, expected 4.751686 V, error 0.000007 V
+6.003 ms: 4.966396 V, expected 4.966394 V, error 0.000002 V
+7.000 ms: 4.987601 V, expected 4.987600 V, error 0.000001 V
+PASS: 719 points, all checkpoints within 3 mV
