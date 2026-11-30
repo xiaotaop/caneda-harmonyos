@@ -117,9 +117,10 @@ D7 计划项「回归保存、退出、重启和打开」已在 D5 final HAP `e1
 
 - 保存闭环通过：从已打开的 `rc-lowpass-d7.xsch` 执行 `File > Save as to App Storage...`，在私有目录写出新副本 `rc-lowpass-d7-save.xsch`，路径 `/data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass-d7-save.xsch`，3575 字节，退出前 SHA-256 `c1f46aeb…`。
 - 退出/重启/打开闭环通过：另存后制造未保存修改，`File > Quit` 选择 `Do not Save`，PID 20756 退出；`aa start` 重启为 PID 5313，再通过 `File > Open from App Storage...` 重开 `rc-lowpass-d7-save.xsch`，标题无 `*`，属性文字完整，SHA-256 仍为 `c1f46aeb…`。
+- **安装后重跑（按 P2 复审意见）**：15:59 的安装核对晚于上述 14:47 的保存，故在同一 `:5555` 实例、安装之后重跑一次。17:34 另存新副本 `diode-rectifier.xsch`（4375 字节），PID 3306 退出→重启 3856，经应用存储入口重开，退出前后 SHA-256 均为 `c38acf1c…`。见 D7 记录 §2.1 与 `docs/evidence/c-d7/d7-postinstall-run.log`。
 - 截图已重新以 `hdc file recv` 二进制导出，11 张 `.png` 均通过 PIL 打开与 `verify()` 校验；旧的 12 张损坏截图已删除，不再被文档引用。
 - A4、A5、D5、C1 增补 D7 保存/退出/重启/重开证据；A7/A8 与 C3–C6 写明本轮边界。
-- 候选 HAP `1c189d52…` 经查找未找到，已在环境表与 HAP 核对日志中登记为“未安装、未测试”，不登记为可用基线。
+- 候选 HAP `1c189d52…`（34,046,589 字节）已定位在 `D:\dsh_project\qt-harmonyos\official-build\stage\entry\build\default\outputs\default\entry-default-unsigned.hap`，但本轮**未安装、未测试**，在环境表与 HAP 核对日志中登记为「已定位，未安装、未测试」，不登记为可用基线。
 
 ### 结论边界
 

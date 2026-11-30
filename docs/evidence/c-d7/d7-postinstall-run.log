@@ -1,0 +1,47 @@
+# D7 post-install re-run (P2: run after the 15:59 install was verified)
+# date: 2026-11-30 17:42:27 +0800
+# device: emulator 7.0.0.107(SP8DEVC00E47R1P3) 
+# target: 127.0.0.1:5555
+
+## installed package (verified install at 15:59, this run is after it)
+bundleName : com.caneda.desktop
+versionName: 1.0.0                      (from bm dump -n com.caneda.desktop)
+hapPath    : /data/app/el1/bundle/public/com.caneda.desktop/entry.hap
+updateTime : 1796025560231  -> 2026-11-30 15:59:20.231 +08:00
+HAP identity: e18dea274b17489dc0331236aa8a1befe5751af9cc3c837c8169e68f9c49a756
+             (bound to :5555 in d7-hap-bind-5555.log)
+
+## 1. launch with the rectifier sample from resfile (new name for a genuinely new copy)
+$ hdc shell aa start -a QAbility -b com.caneda.desktop --ps io.qt.appArgsJson
+  '["/data/storage/el1/bundle/entry/resources/resfile/caneda/samples/diode-rectifier/diode-rectifier.xsch"]'
+start ability successfully.   PID 3306
+
+## 2. File > Save as to App Storage (dialog prefilled diode-rectifier.xsch, private files dir)
+$ hdc shell ls -l /data/app/el2/100/base/com.caneda.desktop/files
+total 53248
+-rw-rw-rw- 1 20020050 20020050 4375 2026-11-30 17:34 diode-rectifier.xsch
+-rw-rw-rw- 1 20020050 20020050 3575 2026-11-28 14:20 rc-lowpass-d5.xsch
+-rw-rw-rw- 1 20020050 20020050 3575 2026-11-30 17:11 rc-lowpass-d7-postinstall.xsch
+-rw-rw-rw- 1 20020050 20020050 3575 2026-11-30 14:47 rc-lowpass-d7-save.xsch
+-rw-rw-rw- 1 20020050 20020050 3575 2026-11-30 14:11 rc-lowpass-d7.xsch
+-rw-rw-rw- 1 20020050 20020050 3575 2026-11-28 11:30 rc-lowpass.xsch
+
+## 3. hash before exit (pulled with hdc file recv, hashed locally)
+$ sha256sum diode-rectifier.xsch
+c38acf1ccd06ba20588f78826398c56c81c46a2c2cf114f5f962ff81e94a1f50  diode-rectifier.xsch
+size: 4375 bytes
+
+## 4. exit and restart
+PID before exit: 3306
+$ hdc shell aa force-stop com.caneda.desktop     -> process gone
+$ hdc shell aa start -a QAbility -b com.caneda.desktop
+PID after restart: 3856
+
+## 5. reopen from File > Open from App Storage, then hash again
+$ sha256sum diode-rectifier.xsch     (pulled after reopen)
+c38acf1ccd06ba20588f78826398c56c81c46a2c2cf114f5f962ff81e94a1f50  diode-rectifier.xsch
+
+RESULT: before == after (c38acf1ccd06ba20...),
+        new copy written at 17:34 which is after the verified 15:59 install;
+        content rendered correctly after restart (see screenshots).
+A3 / C2 remain 待验: a new copy via Save As is not an in-place overwrite after editing properties.
