@@ -1,0 +1,17 @@
+# 2026-11-30 D7 Save As to App Storage：退出前状态
+# 设备：127.0.0.1:5555
+$ pidof com.caneda.desktop
+20756
+$ ls -l /data/app/el2/100/base/com.caneda.desktop/files
+total 32768
+-rw-rw-rw- 1 20020050 20020050 3575 2026-11-28 14:20 rc-lowpass-d5.xsch
+-rw-rw-rw- 1 20020050 20020050 3575 2026-11-30 14:47 rc-lowpass-d7-save.xsch
+-rw-rw-rw- 1 20020050 20020050 3575 2026-11-30 14:11 rc-lowpass-d7.xsch
+-rw-rw-rw- 1 20020050 20020050 3575 2026-11-28 11:30 rc-lowpass.xsch
+$ sha256sum /data/app/el2/100/base/com.caneda.desktop/files/*
+c1f46aebd0f8168d2f87a1f44e309d0b994973654ec3ae7a93f35a8d52afeaaf  /data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass-d5.xsch
+c1f46aebd0f8168d2f87a1f44e309d0b994973654ec3ae7a93f35a8d52afeaaf  /data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass-d7-save.xsch
+8d8bbab82ef56f245b4e71b4433a18dcf8ef4211188e2d4a4817580e4c3f2535  /data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass-d7.xsch
+c1f46aebd0f8168d2f87a1f44e309d0b994973654ec3ae7a93f35a8d52afeaaf  /data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch
+
+结论：本次 Save as to App Storage 新建 rc-lowpass-d7-save.xsch，3575 字节，SHA-256 c1f46aebd0f8168d2f87a1f44e309d0b994973654ec3ae7a93f35a8d52afeaaf。

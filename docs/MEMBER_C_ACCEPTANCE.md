@@ -10,7 +10,8 @@
 |---|---|---|---|
 | HAP（D4） | `com.caneda.desktop` 1.0.0，SHA-256 `1eb50c2796ac9685d44f31c72bc575d6102da0df4b088c35598078b0827f0b19`，32,039,938 字节，未签名调试包。**仅用于** A4、A6、A7、A8、B1–B7、D4 | 成员 C | 2026-11-27 |
 | HAP（D3） | `com.caneda.desktop` 1.0.0，SHA-256 `d5970a8bc0b13c662ca4ec8ad82460395b560838a4c6af0d4537bb4e3b353122`，32,028,826 字节，未签名调试包。**仅用于** A2、A5、C1、D2、D3 | 成员 C | 2026-11-26 |
-| HAP（D5 final） | `com.caneda.desktop` 1.0.0，SHA-256 `e18dea274b17489dc0331236aa8a1befe5751af9cc3c837c8169e68f9c49a756`，32,047,426 字节，未签名调试包。保留系统选择器入口并新增应用存储入口后的重建包，**用于** A5（另存）、D3（文件选择回调）、D5 | 成员 C | 2026-11-28 |
+| HAP（D5 final） | `com.caneda.desktop` 1.0.0，SHA-256 `e18dea274b17489dc0331236aa8a1befe5751af9cc3c837c8169e68f9c49a756`，32,047,426 字节，未签名调试包。保留系统选择器入口并新增应用存储入口后的重建包，**用于** A5（另存）、D3（文件选择回调）、D5、D7（2026-11-30 退出/重启/打开主链路） | 成员 C | 2026-11-28 |
+| HAP（候选 1c189d52…） | 计划提到的候选包，SHA-256 `1c189d52ce0e5c4a2d19ac665b8587632c6bf569baa0c0e39287d4a818d2c7ce`，34,046,589 字节。已定位在 `D:\dsh_project\qt-harmonyos\official-build\stage\entry\build\default\outputs\default\entry-default-unsigned.hap`，**本轮未安装、未测试**，不登记为可用基线 | 成员 C | 2026-11-30 |
 | Qt for HarmonyOS | 5.15.16，源码标签 `4af606551a1ca1f91869284eb13650b2204d7161`，x86_64 交叉构建 | 成员 C | 2026-11-26 |
 | Qwt | 6.1.6，x86_64 交叉构建，源码 SHA-256 `99460d31c115ee4117b0175d885f47c2c590d784206f09815dc058fbe5ede1f6` | 成员 C | 2026-11-26 |
 | 模拟器镜像 / API / ABI | HarmonyOS 7.0.0.107，API 26，x86_64，2in1（MateBook Pro） | 成员 C | 2026-11-24 |
@@ -24,12 +25,12 @@
 |---|---|---|---|---|---|
 | A1 | 新建并保存 | 新建原理图，放置元件，保存到应用可写目录 | 生成 `.xsch`，无错误提示 | 待验 | 本次未执行新建、放置元件并保存；D3 的保存来自打开既有 RC 样例后另存，不能作为 A1 证据，见 A5 与 `docs/MEMBER_C_D3_SAVE_REOPEN.md` §2 D3-3 |
 | A2 | 保存后重开 | 关闭文档，重新打开 A5 另存的 RC 样例副本 | 元件、连线、属性值与保存前一致 | **通过**（D3 包） | 应用内实测（A5 另存副本）：标题栏、元件 R1=1k、C1=1u、脉冲源四参数与 Sim1 两条指令保存前后逐项一致。证据来自 **D3 包**（`d5970a8b`），D4 未复测本项。[08-reopened](evidence/c-d3/08-reopened.jpeg) |
-| A3 | 覆盖保存 | 修改属性后再次保存，再重开 | 新值生效，旧值不残留 | 待验 | 本次未执行修改属性后覆盖保存；D3 只完成 A5 另存，不能作为 A3 证据，D4 补 |
-| A4 | 退出重启后打开 | 保存后退出应用，重启再打开 | 文件仍可打开，内容一致 | **通过** | 结束应用进程后重启（PID 7621→12031），从系统文件选择器重开已保存文件；RC 元件、连线、属性值与仿真指令完整。文件名因 D3 使用默认后缀而为 `.xsch`，不影响本用例。[重启后](evidence/c-d4/a4-restarted.jpeg) · [打开选择器](evidence/c-d4/a4-open-picker2.jpeg) · [重开结果](evidence/c-d4/a4-reopened-after-restart.jpeg) · [D4 记录](MEMBER_C_D4_WRITE_CANCEL_CORRUPT.md) |
-| A5 | 另存为 | 另存到不同路径，打开新文件 | 新文件可独立打开 | **通过**（D3 包 + D5 最终包） | D3 包：另存后新文件出现在系统选择器并可独立打开（[04-save-as-dialog](evidence/c-d3/04-save-as-dialog.jpeg) · [07-open-dialog-saved-file](evidence/c-d3/07-open-dialog-saved-file.jpeg)）。D5 最终包 `e18dea27…`：`File > Save as...` 走系统保存对话框写入共享位置，`File > Save as to App Storage...` 写入应用私有目录并可重开。[共享位置另存](evidence/c-d5/d5-p1-saveas-shared-done.jpeg) · [D5 记录 §4](MEMBER_C_D5_SAMPLES_ACCEPTANCE.md) |
+| A3 | 覆盖保存 | 修改属性后再次保存，再重开 | 新值生效，旧值不残留 | 待验 | D7 尝试打开 R1 属性对话框，但把 `2k` 输入到搜索框而非 R 值单元格；后续坐标点击也未命中有效编辑入口。未执行有效覆盖保存，文件 SHA-256 前后均为 `c1f46aeb…`。另存新副本只证明 D5/D7 的保存重开链路，不能替代覆盖保存。见 [D7 记录](MEMBER_C_D7_SAVE_RESTART_REGRESSION.md) §3 · [尝试日志](evidence/c-d7/d7-ui-attempt.log) |
+| A4 | 退出重启后打开 | 保存后退出应用，重启再打开 | 文件仍可打开，内容一致 | **通过** | D4 证据保留（PID 7621→12031）。D7 在 D5 final HAP 上补测：PID 20756 → 另存新副本后制造未保存修改 → `File > Quit` 选择 `Do not Save` → `pidof` 为空 → `aa start` 后 PID 5313 → 从应用存储入口重开 `rc-lowpass-d7-save.xsch`，标题无 `*`，属性文字完整，退出前后 SHA-256 均为 `c1f46aeb…`。[退出提示](evidence/c-d7/d7-05-quit-save-prompt.png) · [退出后](evidence/c-d7/d7-06-after-quit.png) · [重启后](evidence/c-d7/d7-07-restarted.png) · [重开结果](evidence/c-d7/d7-10-reopened-saved-copy.png) · [文件记录](evidence/c-d7/d7-save-after.log) · [D7 记录](MEMBER_C_D7_SAVE_RESTART_REGRESSION.md) §2；**安装后重跑**：PID 3306 退出→重启 3856，重开 `diode-rectifier.xsch` 内容完整、哈希不变（[重启后](evidence/c-d7/d7-postinstall-restarted.png) · [运行日志](evidence/c-d7/d7-postinstall-run.log) · §2.1） |
+| A5 | 另存为 | 另存到不同路径，打开新文件 | 新文件可独立打开 | **通过**（D3 包 + D5 final HAP，D7 复测） | D3 包：另存后新文件出现在系统选择器并可独立打开（[04-save-as-dialog](evidence/c-d3/04-save-as-dialog.jpeg) · [07-open-dialog-saved-file](evidence/c-d3/07-open-dialog-saved-file.jpeg)）。D5 final HAP `e18dea27…`：`File > Save as...` 走系统保存对话框写入共享位置，`File > Save as to App Storage...` 写入应用私有目录并可重开。D7 在同一 HAP 上另存 `rc-lowpass-d7-save.xsch`（3575 字节），退出重启后从应用存储重新打开，SHA-256 `c1f46aeb…` 不变；**安装后重跑**：在 15:59 已核对安装的同一 `:5555` 实例上、安装之后于 17:34 另存 `diode-rectifier.xsch`（4375 字节），重启后哈希恒为 `c38acf1c…`。[另存对话框](evidence/c-d7/d7-02-saveas-dialog.png) · [重开结果](evidence/c-d7/d7-10-reopened-saved-copy.png) · [安装后重跑结果](evidence/c-d7/d7-postinstall-reopened.png) · [运行日志](evidence/c-d7/d7-postinstall-run.log) · [D7 记录 §2/§2.1](MEMBER_C_D7_SAVE_RESTART_REGRESSION.md) · [D5 记录 §4](MEMBER_C_D5_SAMPLES_ACCEPTANCE.md) |
 | A6 | 只读/无权限路径 | 保存到不可写路径 | 有明确失败提示，应用不崩溃 | **通过** | 对包内只读路径执行保存，弹出 `Cannot save document!`，关闭后进程仍存活。错误提示闭环的重复空框问题在 A8 单独记录。[只读保存失败](evidence/c-d4/a6-save-readonly.jpeg) · [D4 记录](MEMBER_C_D4_WRITE_CANCEL_CORRUPT.md) |
-| A7 | 保存取消 | 在文件对话框中取消 | 文档保持未修改状态，无残留文件 | 部分通过 | 已验证：取消系统保存对话框后，标题、标签页和画布内容均不变，应用不崩溃。未验证：保存目标目录是否残留临时/空文件——媒体目录对 shell 不可读，未做目录级核验，该项保留待验。[保存对话框](evidence/c-d4/a7-save-as-dialog2.jpeg) · [取消后](evidence/c-d4/a7-after-save-cancel.jpeg) · [D4 记录](MEMBER_C_D4_WRITE_CANCEL_CORRUPT.md) |
-| A8 | 保存失败提示 | 构造写入失败（如磁盘满或路径失效） | 提示可读，可继续编辑 | 部分通过 | **已验证的是打开失败路径**：对包内只读目标执行保存时 `QFile::open` 失败，首个 `Cannot save document!` 可读；关闭后又出现标题为文件路径、正文为空的重复错误框，关闭后应用仍可操作（缺陷 C-D4-01）。**未验证写入/关闭失败路径**（打开成功后 `stream << text` 或 `file.close()` 失败）：需构造磁盘满或目标被替换，仍待验，判据为错误提示可读、撤销栈不清空且文档仍标为已修改、原文件不被截断（承接 D2-8）。[空错误框](evidence/c-d4/a8-save-error-detail.jpeg) · [错误后仍可操作](evidence/c-d4/a8-after-error-still-responsive.jpeg) · [D4 记录](MEMBER_C_D4_WRITE_CANCEL_CORRUPT.md) |
+| A7 | 保存取消 | 在文件对话框中取消 | 文档保持未修改状态，无残留文件 | 部分通过 | 已验证：取消系统保存对话框后，标题、标签页和画布内容均不变，应用不崩溃。未验证：保存目标目录是否残留临时/空文件——媒体目录对 shell 不可读，未做目录级核验，该项保留待验。[保存对话框](evidence/c-d4/a7-save-as-dialog2.jpeg) · [取消后](evidence/c-d4/a7-after-save-cancel.jpeg) · [D4 记录](MEMBER_C_D4_WRITE_CANCEL_CORRUPT.md)；D7 仅在退出时处理保存提示，未新增保存对话框取消用例 |
+| A8 | 保存失败提示 | 构造写入失败（如磁盘满或路径失效） | 提示可读，可继续编辑 | 部分通过 | **已验证的是打开失败路径**：对包内只读目标执行保存时 `QFile::open` 失败，首个 `Cannot save document!` 可读；关闭后又出现标题为文件路径、正文为空的重复错误框，关闭后应用仍可操作（缺陷 C-D4-01）。**未验证写入/关闭失败路径**（打开成功后 `stream << text` 或 `file.close()` 失败）：需构造磁盘满或目标被替换，仍待验，判据为错误提示可读、撤销栈不清空且文档仍标为已修改、原文件不被截断（承接 D2-8）。[空错误框](evidence/c-d4/a8-save-error-detail.jpeg) · [错误后仍可操作](evidence/c-d4/a8-after-error-still-responsive.jpeg) · [D4 记录](MEMBER_C_D4_WRITE_CANCEL_CORRUPT.md)；D7 未触发写入失败路径，C-D4-01 仍待修 |
 
 ## B. 损坏与异常输入
 
@@ -47,12 +48,12 @@
 
 | # | 用例 | 步骤 | 预期 | 状态 | 证据 |
 |---|---|---|---|---|---|
-| C1 | RC 样例打开 | 打开 `tests/files/samples/rc-lowpass/rc-lowpass.xsch` | 4 个元件与连线正确显示 | **通过**（D3 包） | HAP 内实测：`in` 端口、`R1 = 1k`、`C1 = 1u`、脉冲源 `PW=20m / V1=0 / V2=5 / per=40m`、`Sim1 tstep=10u tstop=7m` 全部正确渲染。证据来自 **D3 包**（`d5970a8b`），D4 未复测本项。[02-open-rc-sample](evidence/c-d3/02-open-rc-sample.jpeg) |
-| C2 | RC 样例编辑 | 修改 R1 为 2 kΩ 后保存重开 | 值持久化。注意本用例把时间常数改为 2 ms，只用于验证读写，不作为 C3 的仿真输入 | 待验 | |
-| C3 | RC 样例仿真 | 重新打开**未修改**的 `rc-lowpass.xsch`（不要沿用 C2 改过 R1 的文件），运行仿真 | 5 个检查点（`v(out)`，绝对时刻；τ = R·C = 1 ms，脉冲在 t = 1 ms 起跳、上升沿 1 µs）：0.5 ms = 0.000 V（容差 0.003）、2.003 ms = 3.165195 V、4.003 ms = 4.751686 V、6.003 ms = 4.966394 V、7.0 ms = 4.987600 V（后四点容差 0.01 V） | 待验 | 预期值定义与来源见 [D6 记录](MEMBER_C_D6_SAMPLE_EXPECTATIONS.md)（§2.1、§3） |
+| C1 | RC 样例打开 | 打开 `tests/files/samples/rc-lowpass/rc-lowpass.xsch` | 4 个元件与连线正确显示 | **通过**（D3 包；D7 复测应用存储入口） | HAP 内实测：`in` 端口、`R1 = 1k`、`C1 = 1u`、脉冲源 `PW=20m / V1=0 / V2=5 / per=40m`、`Sim1 tstep=10u tstop=7m` 全部正确渲染。证据来自 **D3 包**（`d5970a8b`）。D7 在 D5 final HAP 上通过 `File > Open from App Storage...` 重开另存的 RC 样例副本 `rc-lowpass-d7-save.xsch`，标题无 `*`，属性文字完整；符号渲染较淡，不新增渲染通过结论。[02-open-rc-sample](evidence/c-d3/02-open-rc-sample.jpeg) · [D7 重开](evidence/c-d7/d7-10-reopened-saved-copy.png) · [D7 记录](MEMBER_C_D7_SAVE_RESTART_REGRESSION.md) §2 |
+| C2 | RC 样例编辑 | 修改 R1 为 2 kΩ 后保存重开 | 值持久化。注意本用例把时间常数改为 2 ms，只用于验证读写，不作为 C3 的仿真输入 | 待验 | D7 未完成有效属性修改：`2k` 被误输入搜索框，未写入 R 值单元格；另存新副本不属于属性编辑，文件内容未形成“改值 → 保存 → 重开”闭环。见 [D7 记录](MEMBER_C_D7_SAVE_RESTART_REGRESSION.md) §3 · [尝试日志](evidence/c-d7/d7-ui-attempt.log) |
+| C3 | RC 样例仿真 | 重新打开**未修改**的 `rc-lowpass.xsch`（不要沿用 C2 改过 R1 的文件），运行仿真 | 5 个检查点（`v(out)`，绝对时刻；τ = R·C = 1 ms，脉冲在 t = 1 ms 起跳、上升沿 1 µs）：0.5 ms = 0.000 V（容差 0.003）、2.003 ms = 3.165195 V、4.003 ms = 4.751686 V、6.003 ms = 4.966394 V、7.0 ms = 4.987600 V（后四点容差 0.01 V） | 待验 | 预期值定义与来源见 [D6 记录](MEMBER_C_D6_SAMPLE_EXPECTATIONS.md)（§2.1、§3）；D7 未执行仿真，本包不含 ngspice。 |
 | C4 | 整流样例打开 | 打开 `tests/files/samples/diode-rectifier/diode-rectifier.xsch` | 5 个元件与连线正确显示 | 待验 | |
-| C5 | 整流样例仿真 | 运行仿真 | 分两项：①三点电压检查（`v(out)`，容差 0.3 V）30 ms = 9.0645 V、40 ms = 8.8884 V、50 ms = 9.0645 V；②**纹波检查**——稳态完整周期 `t ∈ [40, 60] ms` 内 `max(v(out)) − min(v(out))`，纹波基准与容差待确认 | 待验 | 三项电压检查在 D5 已通过（偏差 0.093940 V 等），但纹波项基准未定，故本用例整体保持待验。纹波测量方法、预期值来源与整流单一来源说明见 [D6 记录](MEMBER_C_D6_SAMPLE_EXPECTATIONS.md)（§2.2、§4.2、§6） |
-| C6 | 仿真失败后恢复 | 构造仿真失败（如移除库路径） | 有失败提示，仍可继续编辑与保存 | 待验 | |
+| C5 | 整流样例仿真 | 运行仿真 | 分两项：①三点电压检查（`v(out)`，容差 0.3 V）30 ms = 9.0645 V、40 ms = 8.8884 V、50 ms = 9.0645 V；②**纹波检查**——稳态完整周期 `t ∈ [40, 60] ms` 内 `max(v(out)) − min(v(out))`，纹波基准与容差待确认 | 待验 | 三项电压检查在 D5 已通过（偏差 0.093940 V 等），但纹波项基准未定，故本用例整体保持待验。纹波测量方法、预期值来源与整流单一来源说明见 [D6 记录](MEMBER_C_D6_SAMPLE_EXPECTATIONS.md)（§2.2、§4.2、§6）；D7 未执行仿真，本包不含 ngspice。 |
+| C6 | 仿真失败后恢复 | 构造仿真失败（如移除库路径） | 有失败提示，仍可继续编辑与保存 | 待验 | 本轮无仿真后端，未执行；D7 仅回归文件链路。 |
 
 ## D. 平台与安装
 
@@ -62,7 +63,7 @@
 | D2 | 安装后首次启动 | 首次启动应用 | 窗口正常，无崩溃 | **通过**（D3 包） | 主窗口、菜单栏、元件面板与画布正常；首版因缺 `libQt5OpenGL.so` 启动即崩，补齐后稳定。证据来自 **D3 包**（`d5970a8b`）；D4 包沿用同一 `libcaneda.so` 与库集合，但未单独留启动截图。[01-launch](evidence/c-d3/01-launch.jpeg) |
 | D3 | 文件选择回调 | 通过平台桥接选择样例文件 | 能拿到路径并打开 | **通过**（D3 包 + D5 最终包） | D3 包：系统选择器选中文件可打开，`io.qt.appArgsJson` 启动参数亦能把路径传入 `main()`（[07-open-dialog-saved-file](evidence/c-d3/07-open-dialog-saved-file.jpeg)）。D5 最终包 `e18dea27…`：`File > Open...` 仍走系统选择器，成功打开共享目录中的外部工程 `rc-lowpass-d5.xsch`（[系统选择器](evidence/c-d5/d5-p1-open-system-picker.jpeg) · [打开结果](evidence/c-d5/d5-p1-external-opened.jpeg)） |
 | D4 | 文件选择取消 | 在系统文件对话框中取消 | 应用收到取消状态，不崩溃 | **通过** | 系统打开对话框取消后返回原文档，标签页与画布内容保持，应用不崩溃。[取消后](evidence/c-d4/d4-cancel-open.jpeg) · [D4 记录](MEMBER_C_D4_WRITE_CANCEL_CORRUPT.md) |
-| D5 | 沙箱路径 | 在应用可写目录读写样例 | 读写均成功 | **通过** | 最终 HAP `e18dea27…` 用 `File > Save as to App Storage...` 在私有目录 `/data/app/el2/100/base/com.caneda.desktop/files` 写出**新副本** `rc-lowpass-d5.xsch`（修改时间 2026-11-28 14:20，3575 字节，SHA-256 `c1f46aebd0f8168d2f87a1f44e309d0b994973654ec3ae7a93f35a8d52afeaaf`）；结束进程并重启（PID 2885→7213）后，用 `File > Open from App Storage...` 打开该副本，内容完整。同一 HAP 上系统选择器入口仍可用（见 A5 与 D5 记录 §4.2）。[文件检查](evidence/c-d5/d5-p2-file-check.log) · [保存对话框](evidence/c-d5/d5-p2-appstorage-saveas-dialog.jpeg) · [重开结果](evidence/c-d5/d5-p2-reopen-private.jpeg) · [D5 记录](MEMBER_C_D5_SAMPLES_ACCEPTANCE.md) |
+| D5 | 沙箱路径 | 在应用可写目录读写样例 | 读写均成功 | **通过** | 最终 HAP `e18dea27…` 用 `File > Save as to App Storage...` 在私有目录 `/data/app/el2/100/base/com.caneda.desktop/files` 写出**新副本** `rc-lowpass-d5.xsch`（修改时间 2026-11-28 14:20，3575 字节，SHA-256 `c1f46aebd0f8168d2f87a1f44e309d0b994973654ec3ae7a93f35a8d52afeaaf`）；结束进程并重启（PID 2885→7213）后，用 `File > Open from App Storage...` 打开该副本，内容完整。D7 在同一 HAP 上再次另存 `rc-lowpass-d7-save.xsch`，退出前 PID 20756、重启后 PID 5313，重开后大小仍为 3575 字节、SHA-256 仍为 `c1f46aeb…`。同一 HAP 上系统选择器入口仍可用（见 A5 与 D5 记录 §4.2）。[D5 文件检查](evidence/c-d5/d5-p2-file-check.log) · [D7 另存成功](evidence/c-d7/d7-03-saved-copy.png) · [D7 重开结果](evidence/c-d7/d7-10-reopened-saved-copy.png) · [D7 文件记录](evidence/c-d7/d7-save-after.log) · [D5 记录](MEMBER_C_D5_SAMPLES_ACCEPTANCE.md) |
 
 ### D5 辅助观察
 
@@ -133,13 +134,13 @@ D4 已完成 A4、A6、A7、A8、B1–B7 与 D4 的模拟器实测，结果和�
 
 ## 待补验项
 
-- A1 新建并保存、A3 修改属性后覆盖保存。
+- A1 新建并保存、A3 修改属性后覆盖保存（D7 尝试属性编辑但未命中 R 值单元格，仍待验；D7 的另存新副本回归不能替代覆盖保存）。
 - 用户自定义文件名保存（模拟器输入法授权页阻断文本注入，见 `docs/MEMBER_C_D3_SAVE_REOPEN.md` §4）。
 - A7 的「保存目录无残留文件」核验（系统媒体目录对 shell 不可读）。
 - A8 的写入/关闭失败分支：打开成功后 `stream << text` 或 `file.close()` 失败时的提示、撤销栈与文档状态、原文件完整性（承接 D2-8）。
 - 保存中断后的文件完整性，以及保存后文件的字节级校验（保存目标经系统文件访问框架落盘，`/storage/media/100/local/files` 对 shell 不可读）。
 - B7 的实际网表生成与未连接节点跳过（本包缺少仿真后端）。
-- C2–C6 样例编辑、仿真与失败恢复。
+- C2–C6 样例编辑、仿真与失败恢复（D7 完成 C1 重开与 D5 保存重启证据；C2 未通过，C3–C6 未执行）。
 - D1 干净安装（候选包阶段执行）。
 - A8 重复空错误框、B6 缺库无界面提示修复后复测。
 - 非 ASCII 标签的保存与重开（保存编码依赖系统 locale，见 D2 记录 R4）。
