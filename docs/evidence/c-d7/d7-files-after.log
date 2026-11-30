@@ -1,0 +1,6 @@
+# 2026-11-30 D7 私有目录文件状态（退出、重启并从 App Storage 重开后）
+# 命令：hdc -t 127.0.0.1:5557 shell sha256sum /data/app/el2/100/base/com.caneda.desktop/files/*
+c1f46aebd0f8168d2f87a1f44e309d0b994973654ec3ae7a93f35a8d52afeaaf  /data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass-d5.xsch
+c1f46aebd0f8168d2f87a1f44e309d0b994973654ec3ae7a93f35a8d52afeaaf  /data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch
+
+结论：与 d7-files-before.log 逐字一致。D7 未产生覆盖保存，也未污染样例文件。

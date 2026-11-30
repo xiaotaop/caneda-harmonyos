@@ -1,0 +1,18 @@
+# 2026-11-30 D7 HAP 基线核对
+
+已安装：
+  package      : com.caneda.desktop
+  versionName  : 1.0.0
+  SHA-256      : e18dea274b17489dc0331236aa8a1befe5751af9cc3c837c8169e68f9c49a756
+  size         : 32,047,426 bytes
+  installTime  : 1795666416313
+  updateTime   : 1795846406226
+  device       : 127.0.0.1:5557
+ 判定：D5 final HAP。
+
+计划中提到的候选包：
+  suffix SHA-256 : 1c189d52…
+  expected name  : official-build/.../entry-default-unsigned.hap
+  查找范围       : D:\、D:\dsh_project、桌面、下载、文档（递归 *.hap）
+  结果           : 未找到该文件；只找到无关的 GSAS-II HAP。
+  判定           : 本轮未安装、未测试，不得登记为可用基线或 Alpha 包。

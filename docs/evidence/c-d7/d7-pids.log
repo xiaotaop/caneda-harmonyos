@@ -1,0 +1,10 @@
+# 2026-11-30 D7 进程记录
+# 设备：127.0.0.1:5557
+
+初始：pidof com.caneda.desktop -> 4067
+初始界面：rc-lowpass.xsch 已打开，标题带 *，弹出 Save Documents 提示；选择 Cancel。
+File > Quit：弹出 Save Documents 提示；选择 Do not Save。
+退出后：pidof com.caneda.desktop -> （无输出，进程已退出）
+重启：aa start -a QAbility -b com.caneda.desktop
+重启后：pidof com.caneda.desktop -> 16556
+重开文件后：pidof com.caneda.desktop -> 16556

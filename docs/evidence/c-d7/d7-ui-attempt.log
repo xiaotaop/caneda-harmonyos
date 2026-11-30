@@ -1,0 +1,14 @@
+# 2026-11-30 D7 属性编辑尝试（A3 / C2，未通过）
+
+1. 曾通过图形项入口打开 R1 属性对话框，表格显示 R = 1k。
+   证据：d7-21-properties-dialog.png
+2. 尝试把 R 改为 2k 时，误将 2k 输入到对话框的 Search 过滤框，表格被过滤为空；
+   R 值单元格未被改写，点击 OK 未形成有效属性修改。
+   证据：d7-27-property-search-miss.png
+3. 后续用 uitest doubleClick / longClick 重新尝试属性入口，未命中有效编辑位置；
+   画布出现选择/导线变化，标题出现 *，但没有执行 Save。
+   证据：d7-13-properties-entry-miss.jpeg、d7-14-properties-longclick-miss.jpeg
+4. 退出应用时选择 Do not Save。重启重开后文件 SHA-256 与 D7 开始前一致。
+   证据：d7-files-before.log、d7-files-after.log
+
+结论：A3 / C2 仍为待验。本轮不把上述截图作为“修改属性后覆盖保存”通过证据。
