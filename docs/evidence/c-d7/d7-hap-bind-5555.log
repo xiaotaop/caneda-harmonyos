@@ -1,0 +1,89 @@
+# 2026-11-30 D7 HAP 与 127.0.0.1:5555 回归实例绑定记录
+
+## 1. 回归目标与本地安装包
+
+模拟器实例：`MateBook Pro`，UUID `7b70ea58-c078-46a8-b3e9-706cf26e199d`，实例目录 `D:\devecoproject\devices\MateBook Pro`，2in1 / x86_64 / HarmonyOS 7.0.0.107 / API 26。
+
+$ hdc list targets -v
+127.0.0.1:5555		TCP	Connected	localhost	hdc
+
+$ hdc -t 127.0.0.1:5555 shell param get const.product.model
+emulator
+
+$ hdc -t 127.0.0.1:5555 shell param get const.product.name
+emulator
+
+$ hdc -t 127.0.0.1:5555 shell param get const.ohos.apiversion
+26
+
+$ hdc -t 127.0.0.1:5555 shell param get const.product.software.version
+emulator 7.0.0.107(SP8DEVC00E47R1P3)
+
+HAP path   : D:\dsh_project\qt-harmonyos\caneda-deveco\entry\build\default\outputs\default\entry-default-unsigned.hap
+HAP size   : 32047426 bytes
+HAP SHA-256: e18dea274b17489dc0331236aa8a1befe5751af9cc3c837c8169e68f9c49a756
+HAP mtime  : 2026-11-28T14:13:16.7923433+08:00
+
+## 2. 在 :5555 上执行安装
+
+$ hdc -t 127.0.0.1:5555 install -r "D:\dsh_project\qt-harmonyos\caneda-deveco\entry\build\default\outputs\default\entry-default-unsigned.hap"
+[Info]App install path:D:\dsh_project\qt-harmonyos\caneda-deveco\entry\build\default\outputs\default\entry-default-unsigned.hap msg:install bundle successfully.
+AppMod finish
+
+install exit code: 0
+started : 2026-11-30T15:59:16.0673297+08:00
+finished: 2026-11-30T15:59:20.6276223+08:00
+
+## 3. 安装后设备端包信息
+
+$ hdc -t 127.0.0.1:5555 shell bm dump -n com.caneda.desktop
+
+关键字段（从 `hdc -t 127.0.0.1:5555 shell bm dump -n com.caneda.desktop` 的完整 JSON 输出解析）：
+
+```text
+bundleName        : com.caneda.desktop
+versionName       : 1.0.0
+versionCode       : 1000000
+codePath          : /data/app/el1/bundle/public/com.caneda.desktop
+hapPath           : /data/app/el1/bundle/public/com.caneda.desktop/entry.hap
+compileSdkVersion : 26.0.0.105
+apiTargetVersion  : 260000026
+uid               : 20020050
+firstInstallTime  : 1795666416313
+installTime       : 1795666416313
+updateTime        : 1796025560231
+```
+设备端安装目录 `/data/app/el1/bundle/public/com.caneda.desktop` 的 `entry.hap` 路径已由 `bm dump` 确认；当前 `shell` 用户为 `uid=2000(shell)`，直接 `ls` 或 `hdc file recv` 均返回 `Permission denied`，因此设备端文件无法二次导出计算哈希。本次改用同目录、同包名、同版本和安装/更新时间进行绑定。
+
+## 4. 与 D7 保存回归的关联
+
+$ hdc -t 127.0.0.1:5555 shell aa start -a QAbility -b com.caneda.desktop
+start ability successfully.
+
+$ hdc -t 127.0.0.1:5555 shell pidof com.caneda.desktop
+3910
+
+$ hdc -t 127.0.0.1:5555 shell ls -l /data/app/el2/100/base/com.caneda.desktop/files
+total 32768
+-rw-rw-rw- 1 20020050 20020050 3575 2026-11-28 14:20 rc-lowpass-d5.xsch
+-rw-rw-rw- 1 20020050 20020050 3575 2026-11-30 14:47 rc-lowpass-d7-save.xsch
+-rw-rw-rw- 1 20020050 20020050 3575 2026-11-30 14:11 rc-lowpass-d7.xsch
+-rw-rw-rw- 1 20020050 20020050 3575 2026-11-28 11:30 rc-lowpass.xsch
+
+$ hdc -t 127.0.0.1:5555 shell sha256sum /data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass-d7-save.xsch
+c1f46aebd0f8168d2f87a1f44e309d0b994973654ec3ae7a93f35a8d52afeaaf  /data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass-d7-save.xsch
+
+$ hdc -t 127.0.0.1:5555 shell id
+uid=2000(shell) gid=2000(shell) groups=2000(shell),1006(file_manager),1007(log),1097(netsys_socket),3009(readproc) context=u:r:sh:s0
+
+$ hdc -t 127.0.0.1:5555 file recv /data/app/el1/bundle/public/com.caneda.desktop/entry.hap <临时本地路径>
+[Fail]Error opening file: permission denied, path:/data/app/el1/bundle/public/com.caneda.desktop/entry.hap
+
+关联结论：
+- D7 回归和目标日志均使用 DevEco Studio 模拟器实例 `127.0.0.1:5555`。
+- 重新安装后，本次回归在 14:47 写出的 `rc-lowpass-d7-save.xsch` 仍保留在同一目标的应用私有目录，mtime 与 SHA-256 和 `d7-save-before.log` / `d7-save-after.log` 一致。
+- 该目标上已使用上表本地 HAP 执行 `hdc install -r`，退出码 0。
+- 本地 HAP SHA-256 为 `e18dea274b17489dc0331236aa8a1befe5751af9cc3c837c8169e68f9c49a756`，与 D5 final HAP 一致。
+- 安装完成后 `updateTime=1796025560231`，换算为 `2026-11-30 15:59:20.231 +08:00`，与安装命令完成时间吻合。
+- 安装后同一 `:5555` 目标可启动 `com.caneda.desktop`，停驻 PID 为 `3910`。
+- 旧文件 `d7-hap-check.log` 中的 `:5557` 是此前在另一 HDC 口上的核对记录，仅保留作历史参考，不再作为本次 `:5555` 运行的 HAP 绑定证据。

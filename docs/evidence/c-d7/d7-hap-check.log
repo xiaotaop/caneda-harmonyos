@@ -1,4 +1,6 @@
-# 2026-11-30 D7 HAP 基线核对
+# 2026-11-30 D7 HAP 基线核对（历史记录）
+
+> 端口说明：下方记录中的 `127.0.0.1:5557` 是此前单独核对 HAP 时使用的 HDC 口，不是 D7 保存/重启回归所使用的 `127.0.0.1:5555`。本次 `:5555` 的安装、包信息和回归文件关联见 `d7-hap-bind-5555.log`。
 
 已安装：
   package      : com.caneda.desktop
@@ -16,3 +18,9 @@
   查找范围       : D:\、D:\dsh_project、桌面、下载、文档（递归 *.hap）
   结果           : 未找到该文件；只找到无关的 GSAS-II HAP。
   判定           : 本轮未安装、未测试，不得登记为可用基线或 Alpha 包。
+## 后续补记（2026-11-30）
+
+- 候选 HAP 后续已在本机定位：`D:\dsh_project\qt-harmonyos\official-build\stage\entry\build\default\outputs\default\entry-default-unsigned.hap`。
+- 候选 HAP 大小：34,046,589 字节。
+- 候选 HAP SHA-256：`1c189d52ce0e5c4a2d19ac665b8587632c6bf569baa0c0e39287d4a818d2c7ce`。
+- 状态：已定位，但本 D7 回归未安装、未测试，不登记为基线。

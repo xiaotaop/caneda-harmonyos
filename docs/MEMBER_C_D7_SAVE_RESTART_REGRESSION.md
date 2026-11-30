@@ -5,18 +5,20 @@
 - 计划项：D7「回归保存、退出、重启和打开」
 - 被测包：D5 final HAP `com.caneda.desktop` 1.0.0，SHA-256 `e18dea274b17489dc0331236aa8a1befe5751af9cc3c837c8169e68f9c49a756`
 - 本轮设备：DevEco Studio 模拟器 `127.0.0.1:5555`，HarmonyOS 7.0.0.107 / API 26 / x86_64 / 2in1
-- 结论：**Save as to App Storage 另存新副本 → 退出 → 重启 → 从应用存储重新打开**闭环通过；新副本在退出前与重开后 SHA-256 不变，内容完整。A3（覆盖保存）与 C2（样例编辑）仍未形成有效属性修改闭环，保持 `待验`。候选 HAP `1c189d52…` 本轮未找到，未安装、未测试。
+- 结论：**Save as to App Storage 另存新副本 → 退出 → 重启 → 从应用存储重新打开**闭环通过；新副本在退出前与重开后 SHA-256 不变，内容完整。A3（覆盖保存）与 C2（样例编辑）仍未形成有效属性修改闭环，保持 `待验`。候选 HAP `1c189d52…` 已在本机定位，但本轮未安装、未测试。
 
 ## 1. 环境与基线
 
 | 项目 | 值 | 证据 |
 |---|---|---|
-| 已安装 HAP | `com.caneda.desktop` 1.0.0，`e18dea27…`，32,047,426 字节，`installTime=1795666416313`，`updateTime=1795846406226` | [d7-hap-check.log](evidence/c-d7/d7-hap-check.log) |
+| 已安装 HAP（`:5555`） | `com.caneda.desktop` 1.0.0，`e18dea27…`，32,047,426 字节，`installTime=1795666416313`，`updateTime=1796025560231`；`hdc install -r` 退出码 0 | [d7-hap-bind-5555.log](evidence/c-d7/d7-hap-bind-5555.log) |
 | 另存前源文档 | `rc-lowpass-d7.xsch` 已打开，标题带 `*`；本次不覆盖该源文件，而是另存新副本 | [另存前状态](evidence/c-d7/d7-00-source-opened.png) |
 | 新副本（退出前） | `rc-lowpass-d7-save.xsch`，路径 `/data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass-d7-save.xsch`，3575 字节，mtime `2026-11-30 14:47`，SHA-256 `c1f46aebd0f8168d2f87a1f44e309d0b994973654ec3ae7a93f35a8d52afeaaf` | [d7-save-before.log](evidence/c-d7/d7-save-before.log) |
-| 候选 HAP `1c189d52…` | 计划中提到的 `official-build/.../entry-default-unsigned.hap` 未在 `D:\`、`D:\dsh_project`、桌面、下载、文档下找到；本轮未安装、未测试 | [d7-hap-check.log](evidence/c-d7/d7-hap-check.log) |
+| 候选 HAP `1c189d52…` | 已定位 `D:\dsh_project\qt-harmonyos\official-build\stage\entry\build\default\outputs\default\entry-default-unsigned.hap`，34,046,589 字节，SHA-256 `1c189d52ce0e5c4a2d19ac665b8587632c6bf569baa0c0e39287d4a818d2c7ce`；本轮未安装、未测试 | [d7-hap-check.log](evidence/c-d7/d7-hap-check.log) |
 
-D7 以已安装的 D5 final HAP 为唯一实测基线。计划中的 `1c189d52…` 包来源未确认且当前机器上不存在，不能作为 D7 结论依据，也不能登记为 Alpha 基线。
+D7 以已安装的 D5 final HAP 为唯一实测基线。计划中的 `1c189d52…` 候选包目前已在本机定位，但本轮没有安装或测试，因此不能作为 D7 结论依据，也不能登记为 Alpha 基线。
+
+> 端口说明：D7 回归实际使用 `127.0.0.1:5555`。较早的 [d7-hap-check.log](evidence/c-d7/d7-hap-check.log) 在 `127.0.0.1:5557` 上采集，仅作为历史核对；[d7-hap-bind-5555.log](evidence/c-d7/d7-hap-bind-5555.log) 记录了同一 `MateBook Pro` 模拟器实例（UUID `7b70ea58-c078-46a8-b3e9-706cf26e199d`）在 `:5555` 上重新安装 `e18dea27…` 的完整命令、退出码、设备端包信息与安装时间，并确认 14:47 回归写出的 `rc-lowpass-d7-save.xsch` 仍保留且 SHA-256 未变。
 
 ## 2. Save as to App Storage 保存回归（通过）
 
@@ -62,7 +64,7 @@ D7 在 D5 的基础上补齐了“另存后退出、重启、重开”的同一�
 - **A3 / C2**：未完成有效属性修改，状态保持 `待验`。需要在能稳定命中 R 值单元格的环境下重跑。
 - **C3–C6**：未执行仿真。本轮 HAP 不含 ngspice，不声称任何仿真通过。
 - **A7 / A8**：D7 只在退出时处理保存提示，未触发写入失败路径；缺陷 C-D4-01（重复空错误框）仍待修复、待复测。
-- **候选 HAP `1c189d52…`**：未找到，未安装、未复核，不登记为可用基线。
+- **候选 HAP `1c189d52…`**：已定位，但未安装、未复核，不登记为可用基线。
 - **D1 干净安装**：未执行；D7 使用已安装应用，覆盖安装/干净安装仍按原计划留待候选包阶段。
 - **图形渲染**：当前截图下元件符号较淡/局部不可见，属性文字完整可读；D7 只验证文件可打开与内容未变，不新增渲染通过结论。
 
@@ -86,7 +88,8 @@ D7 在 D5 的基础上补齐了“另存后退出、重启、重开”的同一�
 | [d7-10-reopened-saved-copy.png](evidence/c-d7/d7-10-reopened-saved-copy.png) | 重开保存副本且内容完整 |
 | [d7-save-before.log](evidence/c-d7/d7-save-before.log) | 退出前文件列表、大小、mtime 与 SHA-256 |
 | [d7-save-after.log](evidence/c-d7/d7-save-after.log) | 重启重开后的 PID、文件列表、SHA-256 与内容复核 |
-| [d7-hap-check.log](evidence/c-d7/d7-hap-check.log) | HAP 基线与候选包未找到记录 |
+| [d7-hap-bind-5555.log](evidence/c-d7/d7-hap-bind-5555.log) | `:5555` 上的 HAP 安装命令、退出码、包信息、安装时间及 D7 回归文件关联 |
+| [d7-hap-check.log](evidence/c-d7/d7-hap-check.log) | 历史 `:5557` HAP 核对记录；候选包后续已定位但仍未测试 |
 | [d7-ui-attempt.log](evidence/c-d7/d7-ui-attempt.log) | A3/C2 尝试过程与未通过原因 |
 | [d7-files-before.log](evidence/c-d7/d7-files-before.log) | 此前直接重开链路的前置文件哈希 |
 | [d7-files-after.log](evidence/c-d7/d7-files-after.log) | 此前直接重开链路的退出后文件哈希 |
