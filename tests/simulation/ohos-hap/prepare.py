@@ -14,17 +14,23 @@ def main():
     parser.add_argument("cli_stage", type=Path)
     parser.add_argument("shared_stage", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--fixed-rc", action="store_true",
+                        help="use the checked-in rc-step.cir instead of exporting the sample")
     args = parser.parse_args()
     here = Path(__file__).resolve().parent
-    verifier = runpy.run_path(str(here.parents[1] / "files/verify_samples.py"))
-    sample = verifier["SAMPLES"] / "rc-lowpass/rc-lowpass.xsch"
-    deck, skipped = verifier["generate_netlist"](
-        verifier["parse_schematic"](sample),
-        verifier["load_library_models"](),
-        verifier["load_library_ports"](),
-    )
-    if skipped:
-        parser.error(f"RC sample has unsupported components: {skipped}")
+    if args.fixed_rc:
+        deck = (here.parent / "rc-step.cir").read_bytes()
+    else:
+        verifier = runpy.run_path(str(here.parents[1] / "files/verify_samples.py"))
+        sample = verifier["SAMPLES"] / "rc-lowpass/rc-lowpass.xsch"
+        generated, skipped = verifier["generate_netlist"](
+            verifier["parse_schematic"](sample),
+            verifier["load_library_models"](),
+            verifier["load_library_ports"](),
+        )
+        if skipped:
+            parser.error(f"RC sample has unsupported components: {skipped}")
+        deck = generated.encode("utf-8")
     arch = "aarch64" if args.abi == "arm64-v8a" else "x86_64"
     compiler = args.sdk / "llvm/bin" / f"{arch}-unknown-linux-ohos-clang++"
     runtime = args.sdk / "llvm/lib" / f"{arch}-linux-ohos" / "libc++_shared.so"
@@ -121,7 +127,7 @@ def main():
 
     raw = out / module / "resources/rawfile"
     raw.mkdir()
-    write(f"{module}/resources/rawfile/rc-lowpass.net", deck)
+    (raw / "rc-lowpass.net").write_bytes(deck)
     shutil.copyfile(here / "invalid-subckt.cir", raw / "invalid-subckt.cir")
     shutil.copyfile(spinit, raw / "spinit")
     shutil.copyfile(cli, raw / "ngspice.bin")

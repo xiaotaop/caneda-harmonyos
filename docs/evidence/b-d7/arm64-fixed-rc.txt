@@ -1,0 +1,28 @@
+D7 2026-11-30 · MateBook Pro arm64-v8a · OpenHarmony-7.0.0.105 · API 26
+11-30 14:14:33.467  6860  6860 W A00000/com.example.canedangspiceprobe/CanedaSpice: rc-1796019273407 cli=execve errno=13; shared=points=719; invalid=unknown subckt; plot=const; retry=points=719
+
+HDC netlist matches tests/simulation/rc-step.cir byte for byte.
+HDC first and retry RAW files are byte-identical.
+All 719 time and v(out) pairs match the D5 desktop fixed-deck reference.
+
+7a6cfb4cbeb445955c8e040c4af5b47d64af81dd4701da88f294ac4ad536adbb  caneda-d7-fixed-rc-arm64-v8a.hap
+aac27c5aeb26b392998275e86b85c1f604179e911ecd7db580667ec57bf01941  caneda-d7-fixed-rc-x86_64.hap
+bc549cf0f5cf419c3fd712c3f6833210933b23c24af23700d782c745677b6c23  shared-retry.raw
+bc549cf0f5cf419c3fd712c3f6833210933b23c24af23700d782c745677b6c23  shared.raw
+d704a93751e6ec45fa733a49b67360f86fd356dd8965e07c80eb52401c8abcce  rc-lowpass.net
+
+First run:
+0.500 ms: 0.000000 V, expected 0.000000 V, error 0.000000 V
+2.003 ms: 3.165218 V, expected 3.165195 V, error 0.000022 V
+4.003 ms: 4.751693 V, expected 4.751686 V, error 0.000007 V
+6.003 ms: 4.966396 V, expected 4.966394 V, error 0.000002 V
+7.000 ms: 4.987601 V, expected 4.987600 V, error 0.000001 V
+PASS: 719 points, all checkpoints within 3 mV
+
+Retry:
+0.500 ms: 0.000000 V, expected 0.000000 V, error 0.000000 V
+2.003 ms: 3.165218 V, expected 3.165195 V, error 0.000022 V
+4.003 ms: 4.751693 V, expected 4.751686 V, error 0.000007 V
+6.003 ms: 4.966396 V, expected 4.966394 V, error 0.000002 V
+7.000 ms: 4.987601 V, expected 4.987600 V, error 0.000001 V
+PASS: 719 points, all checkpoints within 3 mV
