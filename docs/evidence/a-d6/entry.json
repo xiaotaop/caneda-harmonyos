@@ -1,0 +1,13 @@
+{
+    "error": "",
+    "message": "Missing simulator backend...",
+    "platform": "windows",
+    "qt": "5.15.2",
+    "titleAfter": "rc-lowpass.xsch[*] - Caneda",
+    "toolsShortcuts": {
+        "openLog": "F7",
+        "openNetlist": "F8",
+        "openSimulation": "F6",
+        "simulate": "F5"
+    }
+}
