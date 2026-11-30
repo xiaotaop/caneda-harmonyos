@@ -111,18 +111,19 @@ D6 计划项「确认两个样例的预期结果」已完成。按周末轻量�
 
 ## D7 进展（2026-11-30）
 
-D7 计划项「回归保存、退出、重启和打开」已在 D5 final HAP `e18dea27…` 上完成主链路复测。完整记录见 `docs/MEMBER_C_D7_SAVE_RESTART_REGRESSION.md`。
+D7 计划项「回归保存、退出、重启和打开」已在 D5 final HAP `e18dea27…` 上完成。完整记录见 `docs/MEMBER_C_D7_SAVE_RESTART_REGRESSION.md`。
 
 ### 已完成
 
-- 退出/重启/打开主链路通过：PID 4067 → `File > Quit` 选择 `Do not Save` → `pidof` 为空 → `aa start` 重启为 PID 16556 → 通过 `File > Open from App Storage...` 重开 `rc-lowpass.xsch`，标题无 `*`，属性文字可读且文件 SHA-256 未变。
-- 初始 `Save Documents` 提示选择 `Cancel`，未把历史未保存状态写回；退出时选择 `Do not Save`，文件哈希未变。
-- A4 增补 D7 复测证据；C1 增补应用存储入口重开证据；A7/A8 与 C3–C6 写明本轮边界。
+- 保存闭环通过：从已打开的 `rc-lowpass-d7.xsch` 执行 `File > Save as to App Storage...`，在私有目录写出新副本 `rc-lowpass-d7-save.xsch`，路径 `/data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass-d7-save.xsch`，3575 字节，退出前 SHA-256 `c1f46aeb…`。
+- 退出/重启/打开闭环通过：另存后制造未保存修改，`File > Quit` 选择 `Do not Save`，PID 20756 退出；`aa start` 重启为 PID 5313，再通过 `File > Open from App Storage...` 重开 `rc-lowpass-d7-save.xsch`，标题无 `*`，属性文字完整，SHA-256 仍为 `c1f46aeb…`。
+- 截图已重新以 `hdc file recv` 二进制导出，11 张 `.png` 均通过 PIL 打开与 `verify()` 校验；旧的 12 张损坏截图已删除，不再被文档引用。
+- A4、A5、D5、C1 增补 D7 保存/退出/重启/重开证据；A7/A8 与 C3–C6 写明本轮边界。
 - 候选 HAP `1c189d52…` 经查找未找到，已在环境表与 HAP 核对日志中登记为“未安装、未测试”，不登记为可用基线。
 
 ### 结论边界
 
-- A3 / C2 仍为 `待验`：属性对话框曾打开，但 `2k` 被误输入到 Search 过滤框而非 R 值单元格；后续尝试未命中有效编辑入口，未形成覆盖保存闭环。
+- A3 / C2 仍为 `待验`：属性对话框曾打开，但 `2k` 被误输入到 Search 过滤框而非 R 值单元格；后续尝试未命中有效编辑入口，未形成覆盖保存闭环。另存新副本不能替代属性修改与覆盖保存。
 - C3–C6 未执行。本轮 HAP 不含 ngspice，不声称任何仿真通过。
-- A7 目录残留核验、A8 写入失败路径与 C-D4-01 重复空错误框未在本轮复现或修复；D1 干净安装仍待候选包阶段执行。
+- A7 目录残留核验、A8 写入失败路径与 C-D4-01 重复空错误框未在本轮复现或修复；D1 干净安装待候选包阶段执行。
 - 当前截图下元件符号渲染较淡，D7 不新增图形渲染通过结论，C1 仍以 D3 证据为准。
