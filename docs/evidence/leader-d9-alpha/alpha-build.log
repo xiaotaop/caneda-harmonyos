@@ -1,0 +1,8 @@
+# Build log excerpt, 2026-12-01
+> hvigor Finished :entry:default@CompileArkTS... after 49 s 488 ms
+> hvigor Finished :entry:default@PackageHap... after 4 s 113 ms
+> hvigor Finished :entry:default@PackingCheck... after 26 ms
+> hvigor WARN: Will skip sign 'hos_hap'. No signingConfigs profile is configured in current project.
+> hvigor BUILD SUCCESSFUL in 1 min 59 s 370 ms
+34 tasks in total: 34 executed, 0 up-to-date
+HAP SHA-256: 6261B4814FB2B922B996D2167425A287F7CC211D5366F6097748F71B9B12D609
