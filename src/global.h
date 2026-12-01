@@ -38,6 +38,7 @@ namespace Caneda
     QString imageDirectory();
     QString langDirectory();
     QString libDirectory();
+    QString examplesDirectory();
 
     QString version();
     QString versionString();

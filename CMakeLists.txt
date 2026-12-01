@@ -35,6 +35,8 @@ FIND_PACKAGE( Qwt ${QWT_MIN_VERSION} REQUIRED )
 
 SET( BASEDIR     "share/caneda/" )
 SET( BINARYDIR   "bin/" )
+# Shipped example projects; the HarmonyOS package places them under this path.
+SET( EXAMPLESDIR "share/caneda/samples/" )
 SET( DESKTOPDIR  "share/applications/" )
 SET( ICONDIR     "share/icons/" )
 SET( IMAGEDIR    "share/caneda/images/" )
