@@ -529,16 +529,31 @@ namespace Caneda
         MainWindow *mw = MainWindow::instance();
         mw->updateWindowTitle();
 
+        Tab *tab = currentTab();
+        IView *view = tab ? tab->activeView() : nullptr;
+        IDocument *document = view ? view->document() : nullptr;
+        ActionManager *am = ActionManager::instance();
+#ifdef CANEDA_EMBEDDED_NGSPICE
+        // These actions are shared by the menu, toolbar and shortcuts. Resolve
+        // the active view even when a background document signals completion.
+        auto *schematic = qobject_cast<SchematicDocument *>(document);
+        am->actionForName("simulate")->setEnabled(
+            schematic ? !schematic->simulationRunning() : document != nullptr);
+        am->actionForName("openSimulation")->setEnabled(
+            schematic ? !schematic->simulationArtifact("raw").isEmpty() : document != nullptr);
+        am->actionForName("openLog")->setEnabled(
+            schematic ? QFileInfo::exists(schematic->simulationArtifact("log")) : document != nullptr);
+        am->actionForName("openNetlist")->setEnabled(
+            schematic ? !schematic->simulationArtifact("net").isEmpty() : document != nullptr);
+#endif
         int index = currentIndex();
         if (index < 0 || index >= count()) {
             return;
         }
 
-        Tab *tab = currentTab();
         setTabIcon(index, tab->tabIcon());
         setTabText(index, tab->tabText());
 
-        IView *view = tab->activeView();
         if (!view) {
             return;
         }
@@ -548,12 +563,10 @@ namespace Caneda
         mw->sidebarDockWidget()->setWidget(sidebar);
         view->context()->updateSideBar();
 
-        IDocument *document = view->document();
         if (!document) {
             return;
         }
 
-        ActionManager* am = ActionManager::instance();
         am->actionForName("editCut")->setEnabled(document->canCut());
         am->actionForName("editCopy")->setEnabled(document->canCopy());
         am->actionForName("editPaste")->setEnabled(document->canPaste());

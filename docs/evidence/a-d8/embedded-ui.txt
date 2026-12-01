@@ -1,0 +1,12 @@
+5.15.13
+libngspice0:amd64	42+ds-3build1
+libqwt-qt5-6	6.1.4-2build2
+rc-original.xsch run-CbznhJ
+rc-invalid.xsch run-hgrwOz
+rc-edited.xsch run-KaIvhr
+rc-original.xsch run-DIrWUS
+Open Simulation loaded the successful RAW only
+rc-original.xsch: 719 points, v(out) at 7 ms is 4.987600721 V
+rc-invalid.xsch: diagnostic preserved, no RAW produced
+rc-edited.xsch: 719 points, v(out) at 7 ms is 4.751004588 V
+rc-original.xsch: 719 points, v(out) at 7 ms is 4.987600721 V

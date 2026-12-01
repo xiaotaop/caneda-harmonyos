@@ -11,6 +11,13 @@
 
 namespace
 {
+    struct SimulationActions {
+        QAction *start = nullptr;
+        QAction *result = nullptr;
+        QAction *log = nullptr;
+        QAction *netlist = nullptr;
+    };
+
     bool selectTab(QTabWidget *tabs, const QString &name)
     {
         for(int i = 0; i < tabs->count(); ++i) {
@@ -22,14 +29,27 @@ namespace
         return false;
     }
 
-    bool testRun(QTabWidget *tabs, QAction *simulate, const QDir &root,
+    bool testRun(QTabWidget *tabs, const SimulationActions &actions, const QDir &root,
                  const QString &name, const QByteArray &resistance, bool succeeds)
     {
         if(!selectTab(tabs, name)) {
             return false;
         }
         const QStringList before = root.entryList({"run-*"}, QDir::Dirs);
-        simulate->trigger();
+        if(!actions.start->isEnabled()) {
+            return false;
+        }
+        actions.start->trigger();
+        if(actions.start->isEnabled() || actions.result->isEnabled() ||
+           actions.log->isEnabled() || !actions.netlist->isEnabled()) {
+            qWarning() << "Unexpected actions while running" << name;
+            return false;
+        }
+        // Finish the first run in the background with an untouched schematic active.
+        bool otherTabActive = before.isEmpty();
+        if(otherTabActive && !selectTab(tabs, "rc-invalid.xsch")) {
+            return false;
+        }
         for(int wait = 0; wait < 200; ++wait) {
             QTest::qWait(25);
             for(const QString &entry : root.entryList({"run-*"}, QDir::Dirs)) {
@@ -41,6 +61,26 @@ namespace
                 QFile netlist(run.filePath("input.net"));
                 if(!log.open(QIODevice::ReadOnly) || log.size() == 0) {
                     continue;
+                }
+                if(otherTabActive) {
+                    if(!tabs->tabText(tabs->currentIndex()).contains("rc-invalid.xsch") ||
+                       !actions.start->isEnabled() || actions.result->isEnabled() ||
+                       actions.log->isEnabled() || actions.netlist->isEnabled()) {
+                        qWarning() << "Background run changed the other schematic's actions";
+                        return false;
+                    }
+                    if(!selectTab(tabs, name)) {
+                        return false;
+                    }
+                    otherTabActive = false;
+                }
+                if(!actions.start->isEnabled()) {
+                    continue; // The worker wrote the log before the UI received finished().
+                }
+                if(actions.result->isEnabled() != succeeds || !actions.log->isEnabled() ||
+                   !actions.netlist->isEnabled()) {
+                    qWarning() << "Unexpected actions after completion" << name;
+                    return false;
                 }
                 if(!netlist.open(QIODevice::ReadOnly)) {
                     return false;
@@ -72,35 +112,41 @@ namespace
                     break;
                 }
             }
-            QAction *simulate = nullptr;
-            QAction *openSimulation = nullptr;
+            SimulationActions actions;
             for(auto *menu : window->menuBar()->actions()) {
                 if(menu->menu() && menu->text().remove('&') == "Tools") {
                     for(auto *action : menu->menu()->actions()) {
                         if(action->objectName() == "simulate") {
-                            simulate = action;
+                            actions.start = action;
                         } else if(action->objectName() == "openSimulation") {
-                            openSimulation = action;
+                            actions.result = action;
+                        } else if(action->objectName() == "openLog") {
+                            actions.log = action;
+                        } else if(action->objectName() == "openNetlist") {
+                            actions.netlist = action;
                         }
                     }
                 }
             }
-            if(!tabs || !simulate || !openSimulation ||
-               !testRun(tabs, simulate, root, "rc-original.xsch", "1k", true) ||
-               !testRun(tabs, simulate, root, "rc-invalid.xsch", "invalid", false) ||
-               !testRun(tabs, simulate, root, "rc-edited.xsch", "2k", true) ||
-               !testRun(tabs, simulate, root, "rc-original.xsch", "1k", true)) {
+            if(!tabs || !actions.start || !actions.result || !actions.log || !actions.netlist ||
+               !testRun(tabs, actions, root, "rc-original.xsch", "1k", true) ||
+               !testRun(tabs, actions, root, "rc-invalid.xsch", "invalid", false) ||
+               !testRun(tabs, actions, root, "rc-edited.xsch", "2k", true) ||
+               !testRun(tabs, actions, root, "rc-original.xsch", "1k", true)) {
                 return false;
             }
             const int before = tabs->count();
             selectTab(tabs, "rc-invalid.xsch");
-            openSimulation->trigger();
+            if(actions.result->isEnabled()) {
+                return false;
+            }
+            actions.result->trigger();
             if(tabs->count() != before) {
                 return false;
             }
             selectTab(tabs, "rc-original.xsch");
             for(int wait = 0; wait < 20 && tabs->count() == before; ++wait) {
-                openSimulation->trigger();
+                actions.result->trigger();
                 QTest::qWait(25);
             }
             if(tabs->count() == before + 1) {

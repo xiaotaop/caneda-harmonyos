@@ -206,6 +206,7 @@ namespace Caneda
         GraphicsScene* graphicsScene() const { return m_graphicsScene; }
 
 #ifdef CANEDA_EMBEDDED_NGSPICE
+        bool simulationRunning() const { return m_embeddedRunning; }
         QString simulationArtifact(const QString &suffix) const;
 #endif
 
