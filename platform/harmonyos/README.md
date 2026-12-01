@@ -102,8 +102,12 @@ The script cross-builds the current Caneda sources, stages native libraries
 and resources, then runs Hvigor in debug mode. The unsigned debug HAP uses
 `com.caneda.desktop` and the Qt Stage ability `QAbility`. It includes the
 component library, Qwt, and the RC low-pass and diode rectifier samples.
-See the [ngspice build and integration notes](../../scripts/ohos/README.md)
-for the separate simulation engine work.
+For a build with in-process simulation, pass `-NgspiceStage` with the
+x86_64 shared output directory from the
+[ngspice build](../../scripts/ohos/README.md). Caneda links and packages
+`libngspice.so` and includes its license. See the
+[D8 integration check](../../docs/MEMBER_B_D8.md) for the simulator handoff
+and desktop reproduction.
 
 ### Install and open the bundled RC sample
 

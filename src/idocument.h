@@ -205,6 +205,10 @@ namespace Caneda
 
         GraphicsScene* graphicsScene() const { return m_graphicsScene; }
 
+#ifdef CANEDA_EMBEDDED_NGSPICE
+        QString simulationArtifact(const QString &suffix) const;
+#endif
+
     private Q_SLOTS:
         void simulationReady(int error);
         bool simulationError();
@@ -215,6 +219,13 @@ namespace Caneda
 
         void alignElements(Qt::Alignment alignment);
         bool performBasicChecks();
+
+#ifdef CANEDA_EMBEDDED_NGSPICE
+        void simulateEmbedded();
+        QString m_embeddedRunDirectory;
+        bool m_embeddedRunning = false;
+        bool m_embeddedResultReady = false;
+#endif
     };
 
     /*!

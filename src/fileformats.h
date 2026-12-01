@@ -147,6 +147,7 @@ namespace Caneda
         explicit FormatSpice(SchematicDocument *document = nullptr);
 
         bool save();
+        bool save(const QString &path, QString &errorMessage);
 
     private:
         QString generateNetlist();

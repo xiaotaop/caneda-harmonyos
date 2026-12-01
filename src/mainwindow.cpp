@@ -750,6 +750,16 @@ namespace Caneda
     //! \brief Opens the simulation corresponding to the current file.
     void MainWindow::openSimulation()
     {
+#ifdef CANEDA_EMBEDDED_NGSPICE
+        auto *manager = DocumentViewManager::instance();
+        if(auto *schematic = qobject_cast<SchematicDocument *>(manager->currentDocument())) {
+            const QString file = schematic->simulationArtifact("raw");
+            if(!file.isEmpty()) {
+                manager->openFile(file);
+            }
+            return;
+        }
+#endif
         SimulationContext *si = SimulationContext::instance();
         openFileFormat(si->defaultSuffix());
     }
@@ -763,6 +773,15 @@ namespace Caneda
             return;
         }
 
+#ifdef CANEDA_EMBEDDED_NGSPICE
+        if(auto *schematic = qobject_cast<SchematicDocument *>(document)) {
+            const QString file = schematic->simulationArtifact("log");
+            if(QFileInfo::exists(file)) {
+                manager->openFile(file);
+            }
+            return;
+        }
+#endif
         QFileInfo info(document->fileName());
         QString path = info.path();
         QString baseName = info.completeBaseName();
@@ -779,6 +798,15 @@ namespace Caneda
             return;
         }
 
+#ifdef CANEDA_EMBEDDED_NGSPICE
+        if(auto *schematic = qobject_cast<SchematicDocument *>(document)) {
+            const QString file = schematic->simulationArtifact("net");
+            if(!file.isEmpty()) {
+                manager->openFile(file);
+            }
+            return;
+        }
+#endif
         QFileInfo info(document->fileName());
         QString path = info.path();
         QString baseName = info.completeBaseName();
