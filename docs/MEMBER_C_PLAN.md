@@ -137,11 +137,18 @@ D8 计划项「接通示例工程和资源路径」已完成。完整记录见 `
 
 - **示例入口改为包内资源**：`helpExamples()` 原本只打开 `https://github.com/Caneda/Examples`，鸿蒙包里随附的样例完全没被用上。现改为递归枚举 `Caneda::examplesDirectory()` 下的 `*.xsch`，用 `QInputDialog` 选一个直接打开；枚举为空时保留原网页兜底。
 - **新增 `EXAMPLESDIR`**：`CMakeLists.txt` 定义 `share/caneda/samples/`，`config.h.cmake` 生成 `EXAMPLESDIR`，`global.h/.cpp` 新增 `examplesDirectory()`（与 `libDirectory()` 同构）。编译期烘入值为 `/data/storage/el1/bundle/entry/resources/resfile/share/caneda/samples/`，与 `build_caneda_hap.ps1` 的资源布局一致。
-- **设备验证通过**（HAP `A545F60A…`，34,054,044 字节，已 rebase 到当前 main，干净安装）：`Help > Example circuits...` 列出 `diode-rectifier/diode-rectifier.xsch` 与 `rc-lowpass/rc-lowpass.xsch`；选中 RC 后符号与属性完整渲染，元件库分组正常。证据：`docs/evidence/c-d8/d8-01…05.png` 与 `d8-examples-run.log`。
+- **设备验证通过**（HAP `646FA3FB…`，34,057,212 字节，已 rebase 到当前 main，干净安装）：`Help > Example circuits...` 列出 `diode-rectifier/diode-rectifier.xsch` 与 `rc-lowpass/rc-lowpass.xsch`；两套样例都通过该入口打开，符号与属性完整渲染，元件库分组正常。证据：`docs/evidence/c-d8/d8-01…08.png`、`d8-examples-run.log` 与 `d8-fix-round2-run.log`。
 - 验收表新增 D6「示例工程与资源路径」并登记通过；环境表增加 D8 包记录。
+
+### 复审修订（同日）
+
+- **空路径保护**：`examplesDirectory()` 在 `canonicalPath()` 为空时返回空串。原写法会把空路径拼成 `/`，`helpExamples()` 随即在 UI 线程递归扫描根目录。用只删掉 `samples/` 的变体包（`6186DFB3…`，`libcaneda.so` 与正式包逐字节相同）实测：示例入口拉起 `github.com/Caneda/Examples`，关闭浏览器后应用仍为同一 PID 且菜单立即响应。
+- **二极管整流样例补证**：同一修正包内从 `Help > Example circuits...` 打开 `diode-rectifier.xsch`，`V1`/`D1`/`R1`/`C1`/`Sim1` 与属性值全部以符号渲染，证据补进 D6 行。
+- **两个现象分开登记**：覆盖安装造成的空符号归因于旧 `QSettings` 的 `libraries/schematic`（已确认）；同一会话中示例退化为网页的**原因标为待确认**——当时那份包的 `samples/` 4 个条目齐全、`libcaneda.so` 烘入路径与修正包一致，且安装后 bundle 目录对 `hdc shell` 不可读，现有材料不足以定位。
 
 ### 结论边界
 
 - 本轮只验证示例入口与资源路径解析，**未在 HAP 内运行仿真**，C3/C5 仍为 `待验`。
-- **发现一条升级风险**：`hdc install -r` 覆盖安装会保留旧 `QSettings` 里的 `libraries/schematic` 绝对路径；安装前缀变化后库加载失败，表现为元件只显示空框、示例列表为空并回退网页。干净安装（先卸载）后恢复正常。该问题与 R5 相关但性质不同（R5 是打包路径，本次是升级遗留设置），建议在发布说明或设置迁移中处理。
-- 桌面构建若未安装 `samples` 目录，示例入口仍走网页兜底，未单独回归。
+- **发现一条升级风险**：`hdc install -r` 覆盖安装会保留旧 `QSettings` 里的 `libraries/schematic` 绝对路径；安装前缀变化后库加载失败，表现为元件只显示空框、元件树几乎为空。干净安装（先卸载）后恢复正常。该问题与 R5 相关但性质不同（R5 是打包路径，本次是升级遗留设置），建议在发布说明或设置迁移中处理。
+- 同一会话里**示例入口也退化为网页**，但该现象与 `QSettings` 无关（示例读编译期 `EXAMPLESDIR`），原因**待确认**：当时那份包 `samples/` 条目齐全、烘入路径与修正包一致，安装后 bundle 目录对 `hdc shell` 不可读，无法进一步核对。该现象不作为任何通过依据。
+- 无 `samples/` 的兜底分支已用变体包装机验证（回退网页、应用不卡死）；桌面构建（未安装 `samples`）未单独回归。

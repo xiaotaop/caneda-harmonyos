@@ -1,0 +1,59 @@
+D8 复审修订 · 设备运行记录（2026-12-01 16:36–16:47，主机时间）
+设备：DevEco Studio 模拟器 127.0.0.1:5555，HarmonyOS 7.0.0.107 / API 26 / x86_64 / 2in1
+入口：hdc shell aa start -a QAbility -b com.caneda.desktop（主 ability 名为 QAbility）
+
+## 包
+
+| 包 | 大小 | SHA-256 | 说明 |
+|---|---|---|---|
+| 修正包 | 34,057,212 | 646FA3FBA7FB773C214AD43BEF5D7D26926AD8780F6B9956045B79FD9B5FE36A | 含 examplesDirectory() 空路径保护；构建目录 d8c-build；生成于 16:36 |
+| 变体包（无 samples） | 34,046,509 | 6186DFB3AA744E69C7095206CC978CF344AAD927BF3D6CA15CFD1E8EBFA38BE9 | 从修正包删除 4 个 resources/resfile/share/caneda/samples/* 条目重建，336 条目；libcaneda.so 与修正包逐字节相同（sha256 70a62aae…） |
+| 首轮旧包 | 34,053,980 | 1B9399F39743CC8A… | 首轮用 hdc install -r 覆盖安装、出现旧 QSettings 现象时所用包 |
+
+变体包与修正包的差异经集合比较：removed = samples/README.md、samples/expected.json、
+samples/diode-rectifier/diode-rectifier.xsch、samples/rc-lowpass/rc-lowpass.xsch，added = 空。
+因此两包之间唯一的变量是“包内是否存在 samples 目录”。
+
+## A. 二极管整流样例打开记录（P3）
+
+16:36  干净安装修正包（bm uninstall → hdc install -r），启动 QAbility。
+16:39  Help(740,94) → Example circuits...(924,202)，弹出应用自身的 Example circuits 对话框，
+       下拉框默认选中 diode-rectifier/diode-rectifier.xsch（截图 d8-06-examples-diode-selected.png）。
+       该对话框标题为 Example circuits、字段为 Open example:，与系统文件选择器不是同一入口。
+16:40  点 OK(1612,1090)，文档标题变为 diode-rectifier.xsch，画布元件全部以符号渲染：
+       V1 正弦源（Va = 10、freq = 50）、D1 二极管、R1 = 1k、C1 = 470u、Sim1（tstep = 10u、tstop = 60m）、
+       地符号与 in/out 网络标号；左侧元件树 Active/CMOS/Measurement/Miscellaneous 正常。
+       截图：d8-07-diode-opened.png（整屏 3120×2080）、d8-08-diode-symbols.png（电路区放大）。
+       进程 PID 3505，运行期间未重启。
+
+## B. 无 samples 时的回退分支记录（P2）
+
+16:42  生成变体包（去掉 samples 条目），bm uninstall 后 hdc install -r 安装。
+16:44  aa start -a QAbility，进程 PID 6632，元件库树与修正包一致（仅示例资源缺失）。
+16:44  Help → Example circuits...：不弹出 Example circuits 对话框，系统浏览器被拉起，
+       地址栏为 github.com/Caneda/Examples；页面因模拟器无外网显示 ERR_CONNECTION_RESET。
+       截图 d8-09-no-samples-url-fallback.png。应用窗口仍在布局树中（标题 Untitled - Caneda）。
+16:45  关闭浏览器（取消恢复网页提示 → 返回键）后回到 Caneda，PID 仍为 6632；
+       再点 Help(740,94)，菜单立即展开（Help index / Example circuits... / What's This? / About…），
+       说明该分支在 UI 线程上立即返回，没有出现根目录递归扫描导致的卡死。
+       截图 d8-10-no-samples-responsive.png。
+16:46  aa force-stop → bm uninstall → 重新安装修正包作为基线，updateTime = 1796114804190。
+
+## C. 旧 QSettings 现象与示例回退的分离核对（P3）
+
+- 首轮覆盖安装（1B9399F3，16:0x）时观察到的现象是：元件只渲染空框、元件树几乎为空，同时示例入口回退网页。
+- 对当时那份 HAP 做只读核对：其 resources/resfile/share/caneda/samples/ 下确有 4 个条目；
+  抽取 libs/x86_64/libcaneda.so 后，烘入路径为
+  /data/storage/el1/bundle/entry/resources/resfile/share/caneda/samples/
+  与修正包中的同一字符串完全一致。
+- 因此“当时示例入口为何回退网页”无法由 samples 缺失或缺包内路径解释，原因**待确认**；
+  该次观察与库加载失败发生在同一会话内，未做单独隔离复现。
+- 安装后的 bundle 目录 /data/app/el1/bundle/public/com.caneda.desktop 对 hdc shell 为 Permission denied，
+  无法从 shell 侧核对安装后的 resfile 布局；这一项也只能以应用内枚举结果为准。
+
+## 结论
+
+- P3（二极管整流样例打开证据）：通过，见第 A 段与 d8-06/07/08 三张截图。
+- P2（空 examplesDirectory 导致根目录扫描）：代码已改为空规范路径返回空串；变体包实测走网页兜底且应用保持响应，
+  见第 B 段与 d8-09/10 两张截图。
+- 旧设置下的示例回退原因仍为待确认，见第 C 段。
