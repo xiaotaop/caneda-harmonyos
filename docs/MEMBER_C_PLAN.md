@@ -128,3 +128,20 @@ D7 计划项「回归保存、退出、重启和打开」已在 D5 final HAP `e1
 - C3–C6 未执行。本轮 HAP 不含 ngspice，不声称任何仿真通过。
 - A7 目录残留核验、A8 写入失败路径与 C-D4-01 重复空错误框未在本轮复现或修复；D1 干净安装待候选包阶段执行。
 - 当前截图下元件符号渲染较淡，D7 不新增图形渲染通过结论，C1 仍以 D3 证据为准。
+
+## D8 进展（2026-12-01）
+
+D8 计划项「接通示例工程和资源路径」已完成。完整记录见 `docs/MEMBER_C_D8_EXAMPLES_RESOURCES.md`。
+
+### 已完成
+
+- **示例入口改为包内资源**：`helpExamples()` 原本只打开 `https://github.com/Caneda/Examples`，鸿蒙包里随附的样例完全没被用上。现改为递归枚举 `Caneda::examplesDirectory()` 下的 `*.xsch`，用 `QInputDialog` 选一个直接打开；枚举为空时保留原网页兜底。
+- **新增 `EXAMPLESDIR`**：`CMakeLists.txt` 定义 `share/caneda/samples/`，`config.h.cmake` 生成 `EXAMPLESDIR`，`global.h/.cpp` 新增 `examplesDirectory()`（与 `libDirectory()` 同构）。编译期烘入值为 `/data/storage/el1/bundle/entry/resources/resfile/share/caneda/samples/`，与 `build_caneda_hap.ps1` 的资源布局一致。
+- **设备验证通过**（HAP `A545F60A…`，34,054,044 字节，已 rebase 到当前 main，干净安装）：`Help > Example circuits...` 列出 `diode-rectifier/diode-rectifier.xsch` 与 `rc-lowpass/rc-lowpass.xsch`；选中 RC 后符号与属性完整渲染，元件库分组正常。证据：`docs/evidence/c-d8/d8-01…05.png` 与 `d8-examples-run.log`。
+- 验收表新增 D6「示例工程与资源路径」并登记通过；环境表增加 D8 包记录。
+
+### 结论边界
+
+- 本轮只验证示例入口与资源路径解析，**未在 HAP 内运行仿真**，C3/C5 仍为 `待验`。
+- **发现一条升级风险**：`hdc install -r` 覆盖安装会保留旧 `QSettings` 里的 `libraries/schematic` 绝对路径；安装前缀变化后库加载失败，表现为元件只显示空框、示例列表为空并回退网页。干净安装（先卸载）后恢复正常。该问题与 R5 相关但性质不同（R5 是打包路径，本次是升级遗留设置），建议在发布说明或设置迁移中处理。
+- 桌面构建若未安装 `samples` 目录，示例入口仍走网页兜底，未单独回归。

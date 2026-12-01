@@ -60,6 +60,20 @@ namespace Caneda
         return QDir::toNativeSeparators(CanedaDir.canonicalPath() + "/");
     }
 
+    /*!
+     * \brief Returns the directory holding the shipped example projects.
+     *
+     * In the HarmonyOS package this resolves under the application's resource
+     * directory, so the example projects installed with the package can be
+     * opened without going through a file picker.
+     */
+    QString examplesDirectory()
+    {
+        const QString var(EXAMPLESDIR);
+        QDir CanedaDir = QDir(var);
+        return QDir::toNativeSeparators(CanedaDir.canonicalPath() + "/");
+    }
+
     QString version()
     {
         const QString var(PACKAGE_VERSION);

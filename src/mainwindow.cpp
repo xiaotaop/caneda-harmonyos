@@ -40,7 +40,9 @@
 #include "statehandler.h"
 #include "tabs.h"
 
+#include <QDirIterator>
 #include <QFileInfo>
+#include <QMap>
 #include <QStandardPaths>
 #include <QtWidgets>
 
@@ -958,10 +960,41 @@ namespace Caneda
         QDesktopServices::openUrl(QUrl("http://docs.caneda.org"));
     }
 
-    //! \brief Opens the examples repository in an external window.
+    /*!
+     * \brief Opens one of the example circuits shipped with the package.
+     *
+     * If the packaged example directory contains projects, the user picks one
+     * from that list and it is opened directly. This is how the HarmonyOS build
+     * reaches the samples included in the HAP, where the native file picker
+     * cannot browse the resource directory. Desktop builds without packaged
+     * examples keep the upstream behaviour of opening the examples repository.
+     */
     void MainWindow::helpExamples()
     {
-        QDesktopServices::openUrl(QUrl("https://github.com/Caneda/Examples"));
+        const QString examplesDir = Caneda::examplesDirectory();
+        QMap<QString, QString> examples;
+        if (!examplesDir.isEmpty() && QDir(examplesDir).exists()) {
+            const QDir dir(examplesDir);
+            QDirIterator it(examplesDir, QStringList() << QString::fromLatin1("*.xsch"),
+                            QDir::Files, QDirIterator::Subdirectories);
+            while (it.hasNext()) {
+                const QString path = it.next();
+                examples.insert(dir.relativeFilePath(path), path);
+            }
+        }
+
+        if (examples.isEmpty()) {
+            QDesktopServices::openUrl(QUrl("https://github.com/Caneda/Examples"));
+            return;
+        }
+
+        bool accepted = false;
+        const QString choice = QInputDialog::getItem(this, tr("Example circuits"),
+                tr("Open example:"), examples.keys(), 0, false, &accepted);
+        if (!accepted || choice.isEmpty()) {
+            return;
+        }
+        open(examples.value(choice));
     }
 
     //! \brief Opens the about dialog.

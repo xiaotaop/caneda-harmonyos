@@ -1,0 +1,40 @@
+# D8 example projects and resource paths - on-device check
+# date: 2026-12-01 11:53:49 +0800
+# device: emulator 7.0.0.107(SP8DEVC00E47R1P3) 
+# target: 127.0.0.1:5555
+
+## tested package (rebuilt on top of current main)
+HAP      : entry-default-unsigned.hap, 34,054,044 bytes
+HAP sha  : a545f60a6492a955f872efb7bbb72a101f81e9d2ae5a069795dd3ff9a0e51708
+bundle   : com.caneda.desktop 1.0.0
+installed: updateTime=1796097056063 (clean install: bm uninstall then hdc install -r)
+running  : PID 16615
+
+## baked resource paths in libcaneda.so (strings)
+/data/storage/el1/bundle/entry/resources/resfile/share/caneda/libraries/
+/data/storage/el1/bundle/entry/resources/resfile/share/caneda/images/
+/data/storage/el1/bundle/entry/resources/resfile/share/caneda/samples/
+
+## packaged examples
+resfile/share/caneda/samples/diode-rectifier/diode-rectifier.xsch
+resfile/share/caneda/samples/rc-lowpass/rc-lowpass.xsch
+
+## steps and results
+1. Help > Example circuits...  -> Qt dialog 'Example circuits' with a combo box
+   listing exactly the two packaged examples; before this change the action
+   opened https://github.com/Caneda/Examples in the browser instead.
+2. Selected rc-lowpass/rc-lowpass.xsch, pressed OK -> document opened;
+   title rc-lowpass.xsch; R1=1k, C1=1u, PW=20m, V1=0, V2=5, per=40m and
+   Sim1 tstep=10u tstop=7m rendered with symbols.
+3. Component tree shows Components/Active/CMOS/Measurement/Miscellaneous,
+   so the libraries path resolves from the package.
+
+## caveat observed while verifying (pre-rebase package 1B9399F3...)
+An hdc install -r over an older build kept the previous QSettings, whose
+libraries/schematic entries point at the old install prefix. Component
+symbols then rendered as empty boxes, the component tree was nearly empty
+and the Examples list fell back to the URL. A clean install
+(bm uninstall + install) resets the settings and everything resolves again.
+See d8-05-stale-settings-empty-symbols.png vs d8-04-resources-loaded.png.
+
+NOTE: no on-device simulation was attempted in D8; C3/C5 stay 待验.
