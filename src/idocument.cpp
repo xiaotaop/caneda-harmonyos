@@ -47,6 +47,15 @@
 #include <QTextDocument>
 #include <QTextStream>
 
+#ifdef CANEDA_EMBEDDED_NGSPICE
+#include "ngspicesimulation.h"
+#include <QFutureWatcher>
+#include <QPointer>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QtConcurrentRun>
+#endif
+
 namespace Caneda
 {
     /*************************************************************************
@@ -510,6 +519,9 @@ namespace Caneda
      */
     void SchematicDocument::simulate()
     {
+#ifdef CANEDA_EMBEDDED_NGSPICE
+        simulateEmbedded();
+#else
         /*! \todo In the future (after Qt5.6 is released), instead of this
          * first check, simply connect the simulation process with the slot
          * simulationError, in a way similar to the following:
@@ -568,7 +580,95 @@ namespace Caneda
 
         // The simulation results are opened in the simulationReady slot, to avoid blocking the interface while simulating
         connect(simulationProcess, qOverload<int, QProcess::ExitStatus>(&QProcess::finished), this, &SchematicDocument::simulationReady);
+#endif
     }
+
+#ifdef CANEDA_EMBEDDED_NGSPICE
+    void SchematicDocument::simulateEmbedded()
+    {
+        auto *manager = DocumentViewManager::instance();
+        IView *view = manager->currentView();
+        if(!view || view->document() != this) {
+            return;
+        }
+        const QPointer<QWidget> owner(view->toWidget());
+        const auto showStatus = [owner](const QString &text, MessageWidget::MessageType type) {
+            if(owner) {
+                auto *message = new MessageWidget(text, owner);
+                message->setMessageType(type);
+                message->show();
+            }
+        };
+        if(m_embeddedRunning) {
+            showStatus(tr("Simulation is already running."), MessageWidget::Information);
+            return;
+        }
+        m_embeddedRunDirectory.clear();
+        m_embeddedResultReady = false;
+        if(!performBasicChecks()) {
+            return;
+        }
+
+#ifdef CANEDA_OHOS
+        const QString storage = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
+#else
+        const QString storage = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+#endif
+        const QString root = QDir(storage).filePath("simulations");
+        if(storage.isEmpty() || !QDir().mkpath(root)) {
+            showStatus(tr("Cannot create the simulation storage directory."), MessageWidget::Error);
+            return;
+        }
+        QTemporaryDir run(QDir(root).filePath("run-XXXXXX"));
+        if(!run.isValid()) {
+            showStatus(tr("Cannot create a directory for this simulation."), MessageWidget::Error);
+            return;
+        }
+
+        FormatSpice format(this);
+        QString error;
+        if(!format.save(QDir(run.path()).filePath("input.net"), error)) {
+            showStatus(error, MessageWidget::Error);
+            return;
+        }
+
+        run.setAutoRemove(false);
+        m_embeddedRunDirectory = run.path();
+        m_embeddedRunning = true;
+        auto *watcher = new QFutureWatcher<QString>(this);
+        connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher, showStatus] {
+            const QString error = watcher->result();
+            m_embeddedResultReady = error.isEmpty();
+            m_embeddedRunning = false;
+            watcher->deleteLater();
+            if(m_embeddedResultReady) {
+                showStatus(tr("Simulation completed. Use Tools > Open Simulation to view the result."),
+                           MessageWidget::Information);
+            } else {
+                showStatus(error, MessageWidget::Error);
+            }
+        });
+        watcher->setFuture(QtConcurrent::run(runNgspice, m_embeddedRunDirectory));
+    }
+
+    QString SchematicDocument::simulationArtifact(const QString &suffix) const
+    {
+        if(m_embeddedRunDirectory.isEmpty()) {
+            return {};
+        }
+        const QDir run(m_embeddedRunDirectory);
+        if(suffix == "net") {
+            return run.filePath("input.net");
+        }
+        if(suffix == "log" && !m_embeddedRunning) {
+            return run.filePath("simulation.log");
+        }
+        if(suffix == "raw" && m_embeddedResultReady) {
+            return run.filePath("result.raw");
+        }
+        return {};
+    }
+#endif
 
     void SchematicDocument::print(QPrinter *printer, bool fitInView)
     {

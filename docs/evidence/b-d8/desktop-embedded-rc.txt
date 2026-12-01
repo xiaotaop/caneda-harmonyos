@@ -1,0 +1,17 @@
+2026-12-01, Ubuntu 22.04 x86_64, Qt 5.15.3, Qwt 6.1.4, libngspice 36.
+Caneda ran as nobody. The original schematic directory was not writable.
+Application data path contained a space.
+
+rc-original.xsch run-RgoOYK
+rc-invalid.xsch run-SuICYi
+rc-edited.xsch run-asKXwi
+rc-original.xsch run-JQxuFB
+Open Simulation loaded the successful RAW only
+rc-original.xsch: 719 points, v(out) at 7 ms is 4.987600721 V
+rc-invalid.xsch: diagnostic preserved, no RAW produced
+rc-edited.xsch: 719 points, v(out) at 7 ms is 4.751004588 V
+rc-original.xsch: 719 points, v(out) at 7 ms is 4.987600721 V
+
+Invalid netlist diagnostics:
+stdout unknown parameter (invalid)
+stderr Error: circuit not parsed.

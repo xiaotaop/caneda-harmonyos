@@ -5,7 +5,8 @@ param(
     [Parameter(Mandatory)][string]$QtPrefix,
     [Parameter(Mandatory)][string]$QwtInclude,
     [Parameter(Mandatory)][string]$QwtLibrary,
-    [Parameter(Mandatory)][string]$BuildDirectory
+    [Parameter(Mandatory)][string]$BuildDirectory,
+    [string]$NgspiceStage
 )
 
 $ErrorActionPreference = 'Stop'
@@ -44,6 +45,18 @@ $runtime = @(
 )
 $runtime += @('Core','Gui','Widgets','Svg','PrintSupport','OpenGL','Concurrent','Network') |
     ForEach-Object { Join-Path $qt "lib/libQt5$_.so" }
+$ngspiceOptions = @()
+if ($NgspiceStage) {
+    $ngspice = (Resolve-Path -LiteralPath $NgspiceStage).Path
+    $runtime += (Join-Path $ngspice 'libngspice.so')
+    $ngspiceLicense = Join-Path $ngspice 'NGSPICE-COPYING'
+    foreach ($file in @((Join-Path $ngspice 'sharedspice.h'), $ngspiceLicense)) {
+        if (!(Test-Path -LiteralPath $file -PathType Leaf)) {
+            throw "Missing ngspice input: $file"
+        }
+    }
+    $ngspiceOptions += "-DCANEDA_NGSPICE_STAGE=$ngspice"
+}
 foreach ($file in @($cmake, $ninja, $toolchain, $hvigor) + $runtime) {
     if (!(Test-Path -LiteralPath $file -PathType Leaf)) {
         throw "Missing build input: $file"
@@ -64,13 +77,14 @@ $installed = Join-Path $build 'installed'
 $deviceResfile = '/data/storage/el1/bundle/entry/resources/resfile'
 
 Invoke-BuildStep python @((Join-Path $PSScriptRoot 'prepare_hap.py'), $templatePath, $qt, $stage, '--caneda')
-Invoke-BuildStep $cmake @(
+$configureArguments = @(
     '-S', $repo, '-B', $nativeBuild, '-G', 'Ninja',
     "-DCMAKE_MAKE_PROGRAM=$ninja", "-DCMAKE_TOOLCHAIN_FILE=$toolchain",
     '-DOHOS_ARCH=x86_64', "-DCANEDA_QT_PREFIX=$qt",
     "-DCMAKE_INSTALL_PREFIX=$deviceResfile",
     "-DQWT_INCLUDE_DIR=$qwtIncludePath", "-DQWT_LIBRARY=$qwt"
 )
+Invoke-BuildStep $cmake ($configureArguments + $ngspiceOptions)
 Invoke-BuildStep $cmake @('--build', $nativeBuild, '--parallel', '8')
 Invoke-BuildStep $cmake @('--install', $nativeBuild, '--prefix', $installed)
 
@@ -80,6 +94,9 @@ $resfile = (New-Item -ItemType Directory -Path (Join-Path $stage 'entry/src/main
 $share = (New-Item -ItemType Directory -Path (Join-Path $resfile 'share') -Force).FullName
 Copy-Item -LiteralPath (Join-Path $installed 'share/caneda') -Destination $share -Recurse
 Copy-Item -LiteralPath (Join-Path $repo 'tests/files/samples') -Destination (Join-Path $resfile 'share/caneda') -Recurse
+if ($NgspiceStage) {
+    Copy-Item -LiteralPath $ngspiceLicense -Destination (Join-Path $resfile 'share/caneda')
+}
 
 Push-Location $stage
 try {

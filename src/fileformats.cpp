@@ -38,6 +38,7 @@
 #include <QFileInfo>
 #include <QMessageBox>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QString>
 #include <QtMath>
 
@@ -1095,6 +1096,24 @@ namespace Caneda
         stream << text;
         file.close();
 
+        return true;
+    }
+
+    bool FormatSpice::save(const QString &path, QString &errorMessage)
+    {
+        if(!graphicsScene() || path.isEmpty()) {
+            errorMessage = tr("Cannot export the simulation netlist.");
+            return false;
+        }
+
+        QSaveFile file(path);
+        // ngSpice_Circ requires a complete deck including its terminator.
+        const QByteArray deck = generateNetlist().toUtf8() + ".end\n";
+        if(!file.open(QIODevice::WriteOnly) ||
+           file.write(deck) != deck.size() || !file.commit()) {
+            errorMessage = tr("Cannot write the simulation netlist: %1").arg(file.errorString());
+            return false;
+        }
         return true;
     }
 
