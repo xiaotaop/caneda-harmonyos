@@ -152,3 +152,20 @@ D8 计划项「接通示例工程和资源路径」已完成。完整记录见 `
 - **发现一条升级风险**：`hdc install -r` 覆盖安装会保留旧 `QSettings` 里的 `libraries/schematic` 绝对路径；安装前缀变化后库加载失败，表现为元件只显示空框、元件树几乎为空。干净安装（先卸载）后恢复正常。该问题与 R5 相关但性质不同（R5 是打包路径，本次是升级遗留设置），建议在发布说明或设置迁移中处理。
 - 同一会话里**示例入口也退化为网页**，但该现象与 `QSettings` 无关（示例读编译期 `EXAMPLESDIR`），原因**待确认**：当时那份包 `samples/` 条目齐全、烘入路径与修正包一致，安装后 bundle 目录对 `hdc shell` 不可读，无法进一步核对。该现象不作为任何通过依据。
 - 无 `samples/` 的兜底分支已用变体包装机验证（回退网页、应用不卡死）；桌面构建（未安装 `samples`）未单独回归。
+
+## D9 进展（2026-12-02）
+
+D9 计划项「验证完整 RC 流程」已通过。完整记录见 `docs/MEMBER_C_D9_RC_FLOW.md`。
+
+### 已完成
+
+- **自建带仿真后端调试包**：`Tools > Simulate` 依赖 B 的 `CANEDA_EMBEDDED_NGSPICE` 与编译期 `-DCANEDA_NGSPICE_STAGE`，仓库里没有现成 x86_64 OHOS `libngspice.so`。按 `scripts/ohos/build-ngspice.sh` 重建共享库（8,637,272 字节，`AF8D07F3…`），打出 HAP `F86B2C6E…`（41,469,876 字节）。构建机需要三处适配：msys 缺 `/bin`、SDK 路径含空格、`config.status libtool` 未生成，均未改动仓库脚本。
+- **设备上跑通完整链路**：打开包内 `rc-lowpass.xsch` → `Tools > Simulate` → 提示完成 → `View circuit simulation` 显示 `v(in)` 阶跃与 `v(out)` 一阶上升 → `Show circuit netlist` 显示 `RR1 in out 1k`、`.tran 10u 7m 0 10u` → `Show simulation log` 显示 ngspice-47、719 个数据行。
+- **C3 五点通过**：0.5 / 2.003 / 4.003 / 6.003 / 7.0 ms 读数与 `expected.json` 的最大偏差 0.000245 V（2.003 ms），全部在容差内。验收表 C3 改判通过，环境表新增 D9 包。
+
+### 结论边界
+
+- 运行目录 `files/simulations/run-XXXXXX` 为 `drwx------`（QTemporaryDir 默认），`hdc shell`/`hdc file recv` 均被拒，**RAW 无法取出**；读数改在应用波形视图放大后取坐标，精度约 ±0.1 mV。这与 B 的 RAW 逐点比对不同源，两者结论一致但不能互相替代。
+- 本包是 C 自建调试包，**不是组长 D9 的统一 Alpha 包**；Alpha 包到位后需复跑同一流程。
+- 日志中的 `singular matrix` 告警来自网表里未使用的 `CMOS_XNOR` 子电路定义，仿真正常完成，不影响读数。
+- C5（整流仿真）、C6（仿真失败恢复）仍未执行，按计划分别在 D10、D11 处理。
