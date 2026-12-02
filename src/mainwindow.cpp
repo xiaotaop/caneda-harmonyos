@@ -396,6 +396,14 @@ namespace Caneda
             return;
         }
 
+        if(auto *simulation = qobject_cast<SimulationDocument *>(document)) {
+            QString error;
+            if(!simulation->saveRawCopy(fileName, error)) {
+                QMessageBox::critical(this, tr("%1 : File save error").arg(fileName), error);
+            }
+            return;
+        }
+
         QString oldFileName = document->fileName();
         document->setFileName(fileName);
 

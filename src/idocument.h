@@ -23,6 +23,7 @@
 
 #include <QObject>
 #include <QGraphicsSceneEvent>
+#include <QPointer>
 
 // Forward declarations
 class QPaintDevice;
@@ -37,6 +38,7 @@ namespace Caneda
     class DocumentViewManager;
     class IContext;
     class IView;
+    class MessageWidget;
     class TextEdit;
 
     /*************************************************************************
@@ -222,6 +224,7 @@ namespace Caneda
 
 #ifdef CANEDA_EMBEDDED_NGSPICE
         void simulateEmbedded();
+        QPointer<MessageWidget> m_embeddedStatus;
         QString m_embeddedRunDirectory;
         bool m_embeddedRunning = false;
         bool m_embeddedResultReady = false;
@@ -250,6 +253,8 @@ namespace Caneda
     public:
         explicit SimulationDocument(QObject *parent = nullptr);
         ~SimulationDocument() override;
+
+        bool saveRawCopy(const QString &target, QString &errorMessage) const;
 
         // IDocument interface methods
         virtual IContext* context() override;

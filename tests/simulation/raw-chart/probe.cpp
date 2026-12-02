@@ -1,6 +1,10 @@
 #include <QApplication>
+#include <QAction>
 #include <QFile>
+#include <QFileDialog>
 #include <QGenericPlugin>
+#include <QMainWindow>
+#include <QMenu>
 #include <QTextStream>
 #include <QTimer>
 #include <qwt_plot.h>
@@ -13,6 +17,9 @@ bool recordRcCurve(const QString &path)
     for (QWidget *widget : QApplication::allWidgets()) {
         auto *plot = qobject_cast<QwtPlot *>(widget);
         if (!plot || !plot->isVisible())
+            continue;
+        if (plot->axisTitle(QwtPlot::xBottom).text() != QStringLiteral("Time [s]") ||
+            plot->axisTitle(QwtPlot::yLeft).text() != QStringLiteral("Voltage [V]"))
             continue;
 
         for (QwtPlotItem *item : plot->itemList(QwtPlotItem::Rtti_PlotCurve)) {
@@ -37,6 +44,31 @@ bool recordRcCurve(const QString &path)
     return false;
 }
 
+bool saveRawCopy(const QString &path)
+{
+    for (QWidget *widget : QApplication::topLevelWidgets()) {
+        auto *window = qobject_cast<QMainWindow *>(widget);
+        if (!window || !window->isVisible())
+            continue;
+        for (QMenu *menu : window->findChildren<QMenu *>()) {
+            for (QAction *action : menu->actions()) {
+                if (action->objectName() != QStringLiteral("fileSaveAs"))
+                    continue;
+                QTimer::singleShot(0, window, [path] {
+                    auto *dialog = qobject_cast<QFileDialog *>(qApp->activeModalWidget());
+                    if (dialog) {
+                        dialog->selectFile(path);
+                        QMetaObject::invokeMethod(dialog, "accept");
+                    }
+                });
+                action->trigger();
+                return QFile::exists(path);
+            }
+        }
+    }
+    return false;
+}
+
 } // namespace
 
 class RawChartProbe : public QGenericPlugin
@@ -53,7 +85,9 @@ public:
 
         auto *session = new QObject;
         QTimer::singleShot(0, session, [path] {
-            qApp->exit(recordRcCurve(path) ? 0 : 1);
+            const QString copy = qEnvironmentVariable("CANEDA_RAW_COPY");
+            const bool recorded = recordRcCurve(path);
+            qApp->exit(recorded && (copy.isEmpty() || saveRawCopy(copy)) ? 0 : 1);
         });
         return session;
     }

@@ -1,0 +1,13 @@
+2026-12-02, Ubuntu 22.04 x86_64, Qt 5.15.3, Qwt 6.1.4, libngspice 36.
+Verified D9 on its own and with PR #30 at f4885ebb0df828c29cc261d5bda1549e3fdd8890.
+Four runs each showed a single status notice. Background completion did not change the other schematic.
+rc-original.xsch run-gofICK
+rc-invalid.xsch run-LcGUuy
+rc-edited.xsch run-feDjHO
+rc-original.xsch run-dLVaoq
+Open Simulation loaded the successful RAW only
+PASS original: Qwt Time [s] / Voltage [V], all 719 v(out) pairs match RAW.
+7 ms: 4.987600721 V, exported RAW is 53323 bytes.
+PASS edited: Qwt Time [s] / Voltage [V], all 719 v(out) pairs match RAW.
+7 ms: 4.751004588 V, exported RAW is 53323 bytes.
+The File > Save as copies matched the corresponding raw files byte for byte (cmp).

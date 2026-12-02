@@ -51,6 +51,19 @@ namespace
                     qWarning().noquote() << name << "unexpected exported deck or result" << entry;
                     return false;
                 }
+                int notices = 0;
+                for(auto *widget : tabs->currentWidget()->findChildren<QWidget *>()) {
+                    if(widget->inherits("Caneda::MessageWidget") && widget->isVisible()) {
+                        ++notices;
+                    }
+                }
+                if(notices == 0) {
+                    continue; // The worker can finish before the status widget is shown.
+                }
+                if(notices != 1) {
+                    qWarning() << "Overlapping simulation status messages" << name;
+                    return false;
+                }
                 qInfo().noquote() << name << entry;
                 return true;
             }
