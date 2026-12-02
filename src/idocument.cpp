@@ -43,6 +43,7 @@
 #include <QMessageBox>
 #include <QPrinter>
 #include <QProcess>
+#include <QSaveFile>
 #include <QTextCodec>
 #include <QTextDocument>
 #include <QTextStream>
@@ -50,7 +51,6 @@
 #ifdef CANEDA_EMBEDDED_NGSPICE
 #include "ngspicesimulation.h"
 #include <QFutureWatcher>
-#include <QPointer>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtConcurrentRun>
@@ -592,10 +592,20 @@ namespace Caneda
             return;
         }
         const QPointer<QWidget> owner(view->toWidget());
-        const auto showStatus = [owner](const QString &text, MessageWidget::MessageType type) {
+        const auto clearStatus = [this] {
+            if(m_embeddedStatus) {
+                m_embeddedStatus->hide();
+                m_embeddedStatus->deleteLater();
+                m_embeddedStatus.clear();
+            }
+        };
+        clearStatus();
+        const auto showStatus = [this, owner, clearStatus](const QString &text, MessageWidget::MessageType type) {
+            clearStatus();
             if(owner) {
                 auto *message = new MessageWidget(text, owner);
                 message->setMessageType(type);
+                m_embeddedStatus = message;
                 message->show();
             }
         };
@@ -1036,6 +1046,42 @@ namespace Caneda
     IContext* SimulationDocument::context()
     {
         return SimulationContext::instance();
+    }
+
+    bool SimulationDocument::saveRawCopy(const QString &target, QString &errorMessage) const
+    {
+        QFile source(fileName());
+        if(!source.open(QIODevice::ReadOnly)) {
+            errorMessage = source.errorString();
+            return false;
+        }
+        const QString originalPath = QFileInfo(source).canonicalFilePath();
+        if(target == fileName() ||
+           (!originalPath.isEmpty() && originalPath == QFileInfo(target).canonicalFilePath())) {
+            return true;
+        }
+
+        QSaveFile copy(target);
+        if(!copy.open(QIODevice::WriteOnly)) {
+            errorMessage = copy.errorString();
+            return false;
+        }
+        while(!source.atEnd()) {
+            const QByteArray bytes = source.read(64 * 1024);
+            if(bytes.isEmpty()) {
+                errorMessage = source.errorString();
+                return false;
+            }
+            if(copy.write(bytes) != bytes.size()) {
+                errorMessage = copy.errorString();
+                return false;
+            }
+        }
+        if(!copy.commit()) {
+            errorMessage = copy.errorString();
+            return false;
+        }
+        return true;
     }
 
     void SimulationDocument::distributeHorizontal()
