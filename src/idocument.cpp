@@ -615,6 +615,7 @@ namespace Caneda
         }
         m_embeddedRunDirectory.clear();
         m_embeddedResultReady = false;
+        emit documentChanged(this);
         if(!performBasicChecks()) {
             return;
         }
@@ -645,14 +646,16 @@ namespace Caneda
         run.setAutoRemove(false);
         m_embeddedRunDirectory = run.path();
         m_embeddedRunning = true;
+        emit documentChanged(this);
         auto *watcher = new QFutureWatcher<QString>(this);
         connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher, showStatus] {
             const QString error = watcher->result();
             m_embeddedResultReady = error.isEmpty();
             m_embeddedRunning = false;
+            emit documentChanged(this);
             watcher->deleteLater();
             if(m_embeddedResultReady) {
-                showStatus(tr("Simulation completed. Use Tools > Open Simulation to view the result."),
+                showStatus(tr("Simulation completed. Use Tools > View circuit simulation to view the result."),
                            MessageWidget::Information);
             } else {
                 showStatus(error, MessageWidget::Error);
