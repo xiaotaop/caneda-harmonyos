@@ -1,0 +1,42 @@
+main=278eab12e43996ab992b481ec6808435db8876dd
+pr30=f4885ebb0df828c29cc261d5bda1549e3fdd8890
+tree=7f7a8e85e7cd8b5945a8aa06d2092dc8e0d44347
+source archive SHA-256=CB5083702114E11A2EB0F147F46CEE8A72ACB252ED31C1BEE535B0803B073107
+HAP SHA-256: BCF77B0843BFBE2B23C95824A0E3802E1CE97939555380E324F5F1C0B57AA1C5
+HAP bytes: 41377948
+com.caneda.desktop 1.0.0 1000000
+libcaneda.so 2530112 ELF x86_64
+libngspice.so 7306208 ELF x86_64
+libc++_shared.so 1294904 ELF x86_64
+NGSPICE-COPYING 45714
+samples/rc-lowpass/rc-lowpass.xsch 2217
+samples/diode-rectifier/diode-rectifier.xsch 2568
+x86_64
+2in1
+emulator 7.0.0.107(SP8DEVC00E47R1P3)
+[Info]App install path:entry-default-unsigned.hap msg:install bundle successfully.
+AppMod finish
+        "versionName": "1.0.0"
+    "updateTime": 1796189277819,
+            "updateTime": 1796189277819
+    "versionName": "1.0.0"
+force stop process successfully.
+start ability successfully.
+4581
+-rw-rw-rw- 1 20020051 20020051 3577 2026-12-02 13:34 /data/app/el2/100/base/com.caneda.desktop/files/2026120202.xsch
+a15d367dac51e15a18c8e4cb2b2b27bd66e8a4b64ebf9790835965d5e48362ae  /data/app/el2/100/base/com.caneda.desktop/files/2026120202.xsch
+Before File > Quit:
+4581
+File > Quit: Caneda PID absent.
+start ability successfully.
+After relaunch:
+8756
+a15d367dac51e15a18c8e4cb2b2b27bd66e8a4b64ebf9790835965d5e48362ae  /data/app/el2/100/base/com.caneda.desktop/files/2026120202.xsch
+Before restart, after reopen, and host SHA-256 match: A15D367DAC51E15A18C8E4CB2B2B27BD66E8A4B64EBF9790835965D5E48362AE. XML R=2000.
+8756
+total 65536
+drwx------ 2 20020051 20020051 4096 2026-12-02 13:37 run-cOyunD
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:15 run-prZoYB
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:13 run-CvFprb
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:09 run-eUNmlK
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:04 run-XArRHA
