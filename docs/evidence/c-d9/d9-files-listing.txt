@@ -1,0 +1,20 @@
+# D9 复测：应用私有目录与取回文件（hdc shell ls / file recv，2026-12-02 17:26）
+$ hdc shell ls -la /data/app/el2/100/base/com.caneda.desktop/files
+total 110592
+drwxrwxrwx 4 20020050 20020050  4096 2026-12-02 17:18 .
+drwxrwxrwx 8 20020050 20020050  4096 2026-12-02 17:18 ..
+drwxr-xr-x 3 20020050 20020050  4096 2026-12-02 17:18 .cache
+-rw-rw-rw- 1 20020050 20020050   353 2026-12-02 17:25 input.net
+-rw-rw-rw- 1 20020050 20020050 53379 2026-12-02 17:23 result.raw
+-rw-rw-rw- 1 20020050 20020050   957 2026-12-02 17:26 simulation.log
+drwxrwxrwx 3 20020050 20020050  4096 2026-12-02 17:19 simulations
+
+$ hdc file recv .../files/result.raw     → Size:53379
+$ hdc file recv .../files/input.net       → Size:353
+$ hdc file recv .../files/simulation.log  → Size:957
+
+# 三个文件均由「波形/网表/日志标签 → File > Save as to App Storage...」从同一次运行复制而来
+# （#34 的 saveRawCopy 对 RAW 做字节复制）。归档副本 SHA-256：
+daaa315ed62f50ec45cb6a20265e83e7f0a5fcde6961371ea3204034505c1d9c  input.net
+f5208ae5aa6b56111e342552c4c5579c57c974a297af6019b2d4b2c9e5c1c884  result.raw.gz（压缩前 53379 字节）
+b1a3daed86809705fbbe5d06f98a37e51df352d8d0073faa2e2a00b4515d9626  simulation.log

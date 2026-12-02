@@ -155,17 +155,17 @@ D8 计划项「接通示例工程和资源路径」已完成。完整记录见 `
 
 ## D9 进展（2026-12-02）
 
-D9 计划项「验证完整 RC 流程」已通过。完整记录见 `docs/MEMBER_C_D9_RC_FLOW.md`。
+D9 计划项「验证完整 RC 流程」已通过（复审后复测）。完整记录见 `docs/MEMBER_C_D9_RC_FLOW.md`。
 
 ### 已完成
 
-- **自建带仿真后端调试包**：`Tools > Simulate` 依赖 B 的 `CANEDA_EMBEDDED_NGSPICE` 与编译期 `-DCANEDA_NGSPICE_STAGE`，仓库里没有现成 x86_64 OHOS `libngspice.so`。按 `scripts/ohos/build-ngspice.sh` 重建共享库（8,637,272 字节，`AF8D07F3…`），打出 HAP `F86B2C6E…`（41,469,876 字节）。构建机需要三处适配：msys 缺 `/bin`、SDK 路径含空格、`config.status libtool` 未生成，均未改动仓库脚本。
-- **设备上跑通完整链路**：打开包内 `rc-lowpass.xsch` → `Tools > Simulate` → 提示完成 → `View circuit simulation` 显示 `v(in)` 阶跃与 `v(out)` 一阶上升 → `Show circuit netlist` 显示 `RR1 in out 1k`、`.tran 10u 7m 0 10u` → `Show simulation log` 显示 ngspice-47、719 个数据行。
-- **C3 五点通过**：0.5 / 2.003 / 4.003 / 6.003 / 7.0 ms 读数与 `expected.json` 的最大偏差 0.000245 V（2.003 ms），全部在容差内。验收表 C3 改判通过，环境表新增 D9 包。
+- **自建带仿真后端调试包**：`Tools > Simulate` 依赖 B 的 `CANEDA_EMBEDDED_NGSPICE` 与编译期 `-DCANEDA_NGSPICE_STAGE`，仓库里没有现成 x86_64 OHOS `libngspice.so`。按 `scripts/ohos/build-ngspice.sh` 重建共享库（8,637,272 字节，`AF8D07F3…`）。构建机需三处适配（msys 缺 `/bin`、SDK 路径含空格、`config.status libtool` 未生成），均未改动仓库脚本。
+- **复测包**：源码提交 `29f3a426`（main，含 #34 的 RAW 导出），HAP `03B9616E…`（41,479,908 字节，17:18 干净安装）。首轮包 `F86B2C6E…`（源码 `95ffd45d`，不含 #34）作废。
+- **完整链路**：打开包内未修改的 `rc-lowpass.xsch` → `Tools > Simulate` → 波形 → 网表（仅 `CC1/RR1/VV1`）→ 日志（ngspice-47，719 行，无 `singular matrix`）→ 波形标签 `File > Save as to App Storage...` 取回 `result.raw`（53,379 字节）。
+- **C3 五点通过**：基于取回的 RAW 按 `expected.json` 核对，最大偏差 0.000398 V（2.003 ms），与桌面基线同组偏差一致；验收表 C3 改判通过，环境表新增 D9-b 包。
 
 ### 结论边界
 
-- 运行目录 `files/simulations/run-XXXXXX` 为 `drwx------`（QTemporaryDir 默认），`hdc shell`/`hdc file recv` 均被拒，**RAW 无法取出**；读数改在应用波形视图放大后取坐标，精度约 ±0.1 mV。这与 B 的 RAW 逐点比对不同源，两者结论一致但不能互相替代。
-- 本包是 C 自建调试包，**不是组长 D9 的统一 Alpha 包**；Alpha 包到位后需复跑同一流程。
-- 日志中的 `singular matrix` 告警来自网表里未使用的 `CMOS_XNOR` 子电路定义，仿真正常完成，不影响读数。
+- 首轮 D9-a 的问题（网表多出 `XX1 1 2 3 4 5 CMOS_XNOR`、截图读数与表格错位）已定位为操作与留证问题：样例文件逐字节一致且不含 `XNOR`，是布局时误点元件树把 XNOR 插入了原理图；截图取在光标落点之前。复测全程只点菜单/标签/对话框，两个问题都不再出现。
+- 本包源码为 `main 29f3a426`，**仍不是组长 D9 的统一 Alpha 包**；Alpha 包到位后需复跑同一流程。
 - C5（整流仿真）、C6（仿真失败恢复）仍未执行，按计划分别在 D10、D11 处理。

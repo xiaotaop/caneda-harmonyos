@@ -1,80 +1,68 @@
-D9 · 完整 RC 流程设备运行记录（2026-12-02）
+D9 · 完整 RC 流程设备运行记录（2026-12-02，复审后复测）
 设备：DevEco Studio 模拟器 127.0.0.1:5555，HarmonyOS 7.0.0.107 / API 26 / x86_64 / 2in1
 入口：hdc shell aa start -a QAbility -b com.caneda.desktop（主 ability 名为 QAbility）
 
-## 1. 产物
+## 0. 两份包与源码提交
 
-| 产物 | 大小 | SHA-256 | 说明 |
-|---|---|---|---|
-| 被测 HAP | 41,469,876 | F86B2C6EC7CF91828066DEB50ABFFFEA9B42301F18EA440219113235FDADA5A3 | `platform/harmonyos/build_caneda_hap.ps1 -NgspiceStage …`，构建目录 `d9-build`，15:58 生成 |
-| libngspice.so | 8,637,272 | AF8D07F39F9E0AD4CB13B25D508A93A271B33AE4B8C9A1D44316ADE71B0BE120 | x86_64 OHOS 共享库，SONAME `libngspice.so`，NEEDED 仅 `libc++_shared.so`、`libc.so` |
-| 包内 libcaneda.so | 2,522,240 | — | `NEEDED libngspice.so`，`ngSpice_Init` 符号引用存在 |
-| 包内 libngspice.so | 7,305,520 | — | 经 hvigor `DoNativeStrip` 处理后的入包副本 |
+| 包 | 源码提交 | HAP SHA-256 | 大小 | 用途 |
+|---|---|---|---|---|
+| D9-a（首轮） | `95ffd45d`（本地，等价远端 `ff53619b`，即 PR #29 的 D8 修复；基线为 `d14a1c49`，**不含 #34**） | `F86B2C6EC7CF91828066DEB50ABFFFEA9B42301F18EA440219113235FDADA5A3` | 41,469,876 | 首轮跑通，但网表被误插入的库元件污染；读数截图与表格不一致，已作废，只保留问题记录 |
+| D9-b（复测） | `29f3a426`（`main`，含 #34「导出波形 RAW 并更新仿真提示」） | `03B9616EF3F44EF0C2F1E8B1B062722013E09705A841EEA17FCFF62FD85B8BFE` | 41,479,908 | 本轮结论依据 |
 
-ngspice 47 共享库导出核对（`llvm-readelf --dyn-syms`）：`ngSpice_Init`、`ngSpice_Circ`、`ngSpice_Command`、
-`ngSpice_CurPlot`、`ngGet_Vec_Info`、`ngSpice_Reset` 均为定义符号（非 UND）。
-设备日志自报 `ngspice-47 shared library / Creation Date: Wed Dec 2 07:32:43 UTC 2026`，与本地构建时间一致。
+两包都带同一份 `libngspice.so`（8,637,272 字节，SHA-256 `AF8D07F39F9E0AD4CB13B25D508A93A271B33AE4B8C9A1D44316ADE71B0BE120`，
+ngspice 47 x86_64 OHOS），由 `scripts/ohos/build-ngspice.sh` 在本机重建后 stage 打包。
+D9-b 安装：`bm uninstall` + `hdc install -r`（干净安装），`updateTime=1796203120014`（17:18:39），进程 PID 3275。
 
-安装：`bm uninstall` 后 `hdc install -r`（干净安装），`updateTime=1796198340156`（15:59:00）。
+## 1. 首轮问题与根因（D9-a）
 
-## 2. 构建链路的本机适配（仅影响构建机，不改产物语义）
+- **网表出现 `XX1 1 2 3 4 5 CMOS_XNOR`**：包内样例与仓库样例逐字节一致
+  （`tests/files/samples/rc-lowpass/rc-lowpass.xsch`，SHA-256 `240e0acbf500b01a207f50d85387f7b2d9496743d278d7e14dc1dcfc5f9ef183`，无 `XNOR` 字样），
+  不是样例内容。首轮为了展开菜单在画布上点过两下，其中一次落在左侧元件树的 CMOS 组上，截图里 `XNOR` 处于选中态
+  （`d9-06-first-run-stray-selection.png`），随后画布点击把该元件插进了当前原理图，五个未连接引脚被自动编号为 1–5，
+  于是网表多出 `XX1 … CMOS_XNOR` 及未使用子电路定义，日志里出现 `singular matrix` 告警。该轮不能代表"未修改的包内样例"。
+- **读数截图与表格不一致**：首轮的五张截图取在缩放完成后、光标尚未落到目标点之前，状态栏显示的是当时的指针坐标
+  （例如 `0.00204906 s / 3.10173 V`），与表格记录的最终读数不是同一次采样。复审指出属实。
 
-`scripts/ohos/build-ngspice.sh` 在 Windows + msys 环境需要三处适配，均未修改仓库脚本：
-
-1. **msys 缺 `/bin/sh`**：`D:\msys64` 没有 `bin` 目录（`/bin` 指向它）。用 junction 把 `D:\msys64\bin` 指到 `usr\bin`，
-   并复制 `bash.exe` 为 `sh.exe`，使 autotools 生成的 `#!/bin/sh` 脚本可执行。
-2. **SDK 路径含空格**：脚本把 `CC` 设为 `<sdk>/llvm/bin/x86_64-unknown-linux-ohos-clang`，而该包装脚本用
-   `exec $SOURCE/clang`（未加引号）。`pwd -P` 会把 junction 解析回 `D:\DevEco Studio\…`，导致 `exec` 在空格处断开。
-   解决办法：在 `D:\ohos-sdk\native` 建立无空格镜像（`bin` 为实体拷贝并重写两个包装脚本加引号，`lib/include/sysroot`
-   为 junction），以该路径作为 NATIVE_SDK。
-3. **`config.status libtool` 未生成**：msys fork 偶发 `0xC0000142` / `Resource temporarily unavailable`，configure
-   结束时报 `executing libtool commands` 但没写出 `libtool`。单独重跑 `./config.status libtool` 后恢复，再执行
-   `make -j8 libngspice_la_LDFLAGS="-shared -lstdc++ -avoid-version"`。
-
-上述步骤均在 `shared-x86_64d` 内完成，随后按脚本尾段做 ELF 校验与 stage 组装（`elf.txt`、`exports.txt`）。
-
-## 3. 操作步骤
+## 2. 复测流程（D9-b）
 
 | 时刻 | 操作 | 结果 |
 |---|---|---|
-| 15:59 | `aa start -a QAbility` | 主窗口正常，PID 15631 |
-| 16:02 | `aa start --ps io.qt.appArgsJson '["…/resfile/share/caneda/samples/rc-lowpass/rc-lowpass.xsch"]'` | 打开包内 RC 样例，标题 `rc-lowpass.xsch`，`R1 = 1k`、`C1 = 1u`、`PW/V1/V2/per` 与 `Sim1 tstep=10u tstop=7m` 全部可见（PID 17705） |
-| 16:05 | `Tools > Simulate` | 状态条提示 `Simulation completed. Use Tools > Open Simulation to view the result.` |
-| 16:05 | 运行目录 | `/data/app/el2/100/base/com.caneda.desktop/files/simulations/run-DBJPyo`，含 `input.net`、`simulation.log`、`result.raw` |
-| 16:08 | `Tools > View circuit simulation` | 打开 `result.raw` 波形：`v(in)` 1 ms 阶跃至 5 V，`v(out)` 一阶上升并趋于 5 V |
-| 16:22 | `Tools > Show circuit netlist` | 打开 `input.net`：`RR1 in out 1k …`、`VV1 in 0 DC 5 AC 5 PULSE( 0 5 1m 1u 1u 20m 40m )`、`save out in`、`.tran 10u 7m 0 10u`、`.end` |
-| 16:23 | `Tools > Show simulation log` | 打开 `simulation.log`：ngspice-47 shared library；`No. of Data Rows : 719`；`ASCII raw file "…/run-DBJPyo/result.raw"` |
+| 17:19 | `aa start --ps io.qt.appArgsJson '["…/resfile/share/caneda/samples/rc-lowpass/rc-lowpass.xsch"]'` | 打开包内样例，`R1 = 1k`、`C1 = 1u`、`PW/V1/V2/per`、`Sim1 tstep=10u tstop=7m` |
+| 17:19 | `Tools > Simulate` | 状态条：`Simulation completed. Use Tools > View circuit simulation to view the result.`（#34 更新后的提示） |
+| 17:19 | 运行目录 | `…/files/simulations/run-nBVGfW`（`simulation.log` 自报） |
+| 17:20 | `Tools > View circuit simulation` | `result.raw` 波形：`v(in)` 1 ms 阶跃 5 V，`v(out)` 一阶上升 |
+| 17:23 | 波形标签 `File > Save as to App Storage...` → `result.raw` | 复制到 `…/files/result.raw`，53,379 字节 |
+| 17:25 | 原理图标签 `Tools > Show circuit netlist` → 另存 | `…/files/input.net`，353 字节；网表只有 `CC1/RR1/VV1`、`.model C C`、`.save out in`、`.tran 10u 7m 0 10u`、`.end`，**无 `XX1`/`CMOS_XNOR`** |
+| 17:26 | `Tools > Show simulation log` → 另存 | `…/files/simulation.log`，957 字节；ngspice-47、`No. of Data Rows : 719`，无 `singular matrix` 告警 |
+| 17:26 | `hdc file recv` 三个文件 | 与上表大小一致，SHA-256 见 `d9-files-listing.txt` |
 
-日志里另有 `singular matrix: check node 4` 等告警，来自网表中未被使用的 `CMOS_XNOR` 子电路定义（库默认带出），
-仿真仍正常完成并输出 719 点；这与桌面基线一致，不影响本次读数。
+本轮所有点击只落在菜单、标签和对话框上，没有在画布或元件树上点击。
 
-## 4. C3 五点读数
+## 3. RAW 五点核对
 
-读数方法：`result.raw` 所在运行目录权限为 `drwx------`（QTemporaryDir 默认 0700，属应用 uid），
-`hdc shell` 与 `hdc file recv` 均返回 permission denied，无法直接解析 RAW。改用应用自身的波形视图：
+`result.raw` 为 ASCII 瞬态数据：`Plotname=Transient Analysis`，3 个变量 `time, v(in), v(out)`，719 点，
+`t ∈ [0, 0.007]`。用仓库内 `tests/files/check_raw_checkpoints.py` 按 `expected.json` 取最近采样点
+（与 C 的 D6 口径一致；脚本读 `v(out)` 列，容忍 `out`/`v(out)` 两种变量名）：
 
-1. 用 `View > Zoom area` 把窗口缩到目标时刻附近（纵横比各自放大约 50–100 倍）；
-2. 用两次鼠标点击读取状态栏 `x : y1 : y2`（数据坐标），线性标定当前视图的像素↔时刻、像素↔电压；
-3. 在目标时刻对应的像素列上检出黄色曲线像素（`r>170, g>170, b<130`），取其中心行；
-4. 在该像素点击，读状态栏的时刻与电压。
+```
+$ python tests/files/check_raw_checkpoints.py <取回的 result.raw> tests/files/samples/expected.json rc-lowpass
+plot=Transient Analysis vars=3 points=719 t=[0, 0.007]
+columns: time, v(in), v(out)
+   time(s)  sample(s)   measured   expected      diff    tol  result
+  0.000500   0.000503   0.000000   0.000000  0.000000  0.003  PASS
+  0.002003   0.002003   3.164797   3.165195  0.000398  0.010  PASS
+  0.004003   0.004003   4.751636   4.751686  0.000050  0.010  PASS
+  0.006003   0.006003   4.966388   4.966394  0.000006  0.010  PASS
+  0.007000   0.007000   4.987601   4.987600  0.000001  0.010  PASS
+worst |diff| = 0.000398 V, 5/5 within tolerance
+```
 
-放大后的电压分辨率约 `3.3e-5 ~ 8.6e-5 V/px`，时刻分辨率约 `28 ~ 45 ns/px`；曲线线宽的 ±1 px 与点击误差
-合计约 ±0.1 mV，按曲线斜率折算的时刻误差小于 0.02 mV。各点读数如下（原始截图见归档）：
+与桌面基线（`docs/evidence/b-d5/desktop-fixed.raw.gz`）在同一组检查点上的偏差一致（0.000398 V），
+说明包内 ngspice 与桌面 ngspice-47 对同一网表给出相同结果。
 
-| 检查点 | 目标时刻 | 读数时刻 | 读数 v(out) | expected.json | 偏差 | 容差 | 结果 |
-|---|---|---|---|---|---|---|---|
-| 1 | 0.0005 s | 0.000486825 s | 0.0000265 V | 0 V | 0.0000265 | 0.003 | PASS |
-| 2 | 0.002003 s | 0.00200301 s | 3.16544 V | 3.165195 V | 0.000245 | 0.01 | PASS |
-| 3 | 0.004003 s | 0.00400298 s | 4.7518 V | 4.751686 V | 0.000114 | 0.01 | PASS |
-| 4 | 0.006003 s | 0.00600299 s | 4.9664 V | 4.966394 V | 0.000006 | 0.01 | PASS |
-| 5 | 0.007 s | 0.00699996 s | 4.9876 V | 4.9876 V | 0.000000 | 0.01 | PASS |
+## 4. 结论
 
-同一包内 `simulation.log` 报 719 个数据行，与桌面基线（`docs/evidence/b-d5/desktop-fixed.raw.gz`，719 点）一致；
-第 1 点读数 26.5 µV 属像素量化，曲线在该区间为水平零线。
-
-## 5. 结论与边界
-
-- 完整 RC 流程在本 HAP 内跑通：打开包内样例 → 生成网表 → 调用包内 libngspice → 波形显示 → 五点读数全部在容差内。
-- 数值来源是应用波形视图的坐标读数，**不是** RAW 解析；受运行目录 0700 限制，RAW 无法从 shell 取出。
-  因此本记录给出的偏差是"读数法"的偏差，与 B 的 RAW 逐点比对（3 mV 口径）不同源，但两者结论一致。
-- 本包是 C 自建的 x86_64 调试包（`F86B2C6E…`），不是组长 D9 的统一 Alpha 包；Alpha 包到位后需在其上复跑本流程。
+- D9-b 上完整 RC 流程通过：未修改的包内样例 → 生成网表 → 包内 libngspice → 波形 → RAW 取回 → 五点全部在容差内。
+- 首轮 D9-a 的 `XX1` 与截图错位都是操作/留证问题，不是样例或应用缺陷；相关结论已按本轮重写。
+- #34 的「Save as to App Storage 复制 RAW」使运行目录 0700 不再是取数障碍；本轮所有数值来自 RAW 文件本身。
+- 仍待：组长 D9 统一 Alpha 包到位后复跑本流程；C5（整流）、C6（仿真失败恢复）按计划在 D10/D11。
