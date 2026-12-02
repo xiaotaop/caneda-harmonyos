@@ -40,6 +40,11 @@ def read_raw(path):
                 pending = None
         if pending is not None:
             raise SystemExit('truncated point %r' % idx)
+        if len(rows) != npoints:
+            raise SystemExit('point count mismatch: header says %d, file has %d '
+                             '(first time %g, last time %g)'
+                             % (npoints, len(rows), rows[0][1][0] if rows else float('nan'),
+                                rows[-1][1][0] if rows else float('nan')))
     return header, names, rows
 
 def main():
@@ -63,11 +68,21 @@ def main():
     print(f'{"time(s)":>10} {"sample(s)":>10} {"measured":>10} {"expected":>10} {"diff":>9} {"tol":>7}  result')
     for cp in checkpoints:
         t = cp['time']
+        if t < times[0] or t > times[-1]:
+            print(f'checkpoint {t:.6f} s is outside the sampled range '
+                  f'[{times[0]:.6f}, {times[-1]:.6f}] s', file=sys.stderr)
+            return 1
         i = bisect_left(times, t)
         if i <= 0 or i >= len(times):
             i = min(max(i, 0), len(times) - 1)
         else:
             i = i if abs(times[i] - t) <= abs(times[i-1] - t) else i - 1
+        # Never substitute a distant sample for a checkpoint: the netlist uses
+        # tmax = 10 us, so the nearest sample must be within one max step.
+        if abs(times[i] - t) > 10.1e-6:
+            print(f'checkpoint {t:.6f} s has no sample within 10.1 us '
+                  f'(nearest {times[i]:.6f} s)', file=sys.stderr)
+            return 1
         measured = rows[i][1][vi]
         diff = abs(measured - cp['value'])
         ok = diff <= cp['tolerance']

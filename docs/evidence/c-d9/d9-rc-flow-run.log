@@ -57,6 +57,10 @@ columns: time, v(in), v(out)
 worst |diff| = 0.000398 V, 5/5 within tolerance
 ```
 
+脚本先校验完整性再比较：实际点数必须等于头部 `No. Points`，检查点必须落在采样区间内且最近采样距目标不超过 10.1 µs；
+否则报错并以非零退出。负例（删掉 7 ms 尾点、头部仍写 719）输出 `point count mismatch: header says 719, file has 718`，
+退出码 1，见 `d9b-raw-check-truncated.log`。
+
 与桌面基线（`docs/evidence/b-d5/desktop-fixed.raw.gz`）在同一组检查点上的偏差一致（0.000398 V），
 说明包内 ngspice 与桌面 ngspice-47 对同一网表给出相同结果。
 

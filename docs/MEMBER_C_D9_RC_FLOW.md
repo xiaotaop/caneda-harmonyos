@@ -66,6 +66,13 @@ x86_64 OHOS `libngspice.so`。本轮按 `scripts/ohos/build-ngspice.sh` 重建�
 最大偏差 0.000398 V，与桌面基线 `docs/evidence/b-d5/desktop-fixed.raw.gz` 的同一组偏差完全一致，
 说明包内 ngspice 与桌面 ngspice-47 对同一网表给出相同结果。检查脚本输出：[d9b-raw-check.log](evidence/c-d9/d9b-raw-check.log)。
 
+校验脚本在比较电压之前先核对数据完整性：解析出的点数必须等于头部 `No. Points`，且每个检查点必须落在采样区间
+`[t_first, t_last]` 内、最近采样点距目标不超过 10.1 µs；任一条件不满足即报错并以非零退出，不会用远处的采样点顶替。
+负例：把归档 RAW 的最后一个完整采样点（7 ms）删掉、头部仍写 719，脚本报
+`point count mismatch: header says 719, file has 718` 并退出 1，见
+[d9b-raw-check-truncated.log](evidence/c-d9/d9b-raw-check-truncated.log)（所用文件
+[d9b-result-truncated.raw.gz](evidence/c-d9/d9b-result-truncated.raw.gz)）。
+
 ## 5. 边界
 
 - 本包源码为 `main` `29f3a426`（含 #34），**仍不是组长 D9 的统一 Alpha 包**；Alpha 包到位后需在其上复跑本流程。
@@ -93,7 +100,9 @@ x86_64 OHOS `libngspice.so`。本轮按 `scripts/ohos/build-ngspice.sh` 重建�
 | `docs/evidence/c-d9/d9b-result.raw.gz` | 本轮 `result.raw`（压缩前 53,379 字节） |
 | `docs/evidence/c-d9/d9b-input.net` | 本轮应用生成的网表 |
 | `docs/evidence/c-d9/d9b-simulation.log` | 本轮 ngspice 日志（719 行） |
-| `docs/evidence/c-d9/d9b-raw-check.log` | 五点核对输出 |
+| `docs/evidence/c-d9/d9b-raw-check.log` | 五点核对输出（完整 RAW） |
+| `docs/evidence/c-d9/d9b-result-truncated.raw.gz` | 负例：删掉最后一个完整采样点的 RAW |
+| `docs/evidence/c-d9/d9b-raw-check-truncated.log` | 负例输出（点数不足，退出 1） |
 | `docs/evidence/c-d9/d9-files-listing.txt` | 私有目录列表、取回记录与文件哈希 |
 | `docs/evidence/c-d9/d9-01-sample-opened.png` | 包内样例打开（含完成提示） |
 | `docs/evidence/c-d9/d9-02-waveform.png` | `result.raw` 波形 |

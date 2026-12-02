@@ -1,4 +1,5 @@
-raw: D:/dsh_project/qt-harmonyos/d6stage/d9b-result.raw
+$ python tests/files/check_raw_checkpoints.py docs/evidence/c-d9/d9b-result.raw.gz tests/files/samples/expected.json rc-lowpass
+raw: docs/evidence/c-d9/d9b-result.raw.gz
 plot=Transient Analysis vars=3 points=719 t=[0, 0.007]
 columns: time, v(in), v(out)
    time(s)  sample(s)   measured   expected      diff     tol  result
@@ -8,3 +9,4 @@ columns: time, v(in), v(out)
   0.006003   0.006003   4.966388   4.966394  0.000006   0.010  PASS
   0.007000   0.007000   4.987601   4.987600  0.000001   0.010  PASS
 worst |diff| = 0.000398 V, 5/5 within tolerance
+exit=0
