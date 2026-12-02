@@ -1,0 +1,102 @@
+{
+    "error": "",
+    "platform": "windows",
+    "qt": "5.15.2",
+    "steps": [
+        {
+            "components": 2,
+            "connectedInnerPins": 2,
+            "resistorAtOriginalPosition": true,
+            "resistorPixel": [
+                226,
+                226
+            ],
+            "step": "initial",
+            "viewport": [
+                598,
+                430
+            ],
+            "window": [
+                900,
+                620
+            ],
+            "wires": 1
+        },
+        {
+            "components": 1,
+            "connectedInnerPins": 1,
+            "resistorAtOriginalPosition": false,
+            "resistorPixel": [
+                226,
+                226
+            ],
+            "step": "delete",
+            "viewport": [
+                598,
+                430
+            ],
+            "window": [
+                900,
+                620
+            ],
+            "wires": 1
+        },
+        {
+            "components": 2,
+            "connectedInnerPins": 2,
+            "resistorAtOriginalPosition": true,
+            "resistorPixel": [
+                226,
+                226
+            ],
+            "step": "undo-in-large-window",
+            "viewport": [
+                898,
+                590
+            ],
+            "window": [
+                1200,
+                780
+            ],
+            "wires": 1
+        },
+        {
+            "components": 1,
+            "connectedInnerPins": 1,
+            "resistorAtOriginalPosition": false,
+            "resistorPixel": [
+                226,
+                226
+            ],
+            "step": "redo-in-large-window",
+            "viewport": [
+                898,
+                590
+            ],
+            "window": [
+                1200,
+                780
+            ],
+            "wires": 1
+        },
+        {
+            "components": 2,
+            "connectedInnerPins": 2,
+            "resistorAtOriginalPosition": true,
+            "resistorPixel": [
+                226,
+                226
+            ],
+            "step": "undo-in-restored-window",
+            "viewport": [
+                598,
+                430
+            ],
+            "window": [
+                900,
+                620
+            ],
+            "wires": 1
+        }
+    ]
+}
