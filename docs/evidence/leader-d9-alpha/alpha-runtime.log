@@ -1,0 +1,70 @@
+main=278eab12e43996ab992b481ec6808435db8876dd
+pr30=f4885ebb0df828c29cc261d5bda1549e3fdd8890
+tree=7f7a8e85e7cd8b5945a8aa06d2092dc8e0d44347
+HAP SHA-256: 6261B4814FB2B922B996D2167425A287F7CC211D5366F6097748F71B9B12D609
+HAP bytes: 41378044
+libcaneda.so 2530208 ELF x86_64
+libngspice.so 7306208 ELF x86_64
+libc++_shared.so 1294904 ELF x86_64
+NGSPICE-COPYING 45714
+samples/rc-lowpass/rc-lowpass.xsch 2217
+samples/diode-rectifier/diode-rectifier.xsch 2568
+com.caneda.desktop 1.0.0 1000000
+x86_64
+2in1
+emulator 7.0.0.107(SP8DEVC00E47R1P3)
+total 16384
+drwx------ 2 20020051 20020051 4096 2026-12-01 17:24 run-MvvvJT
+drwx------ 2 20020051 20020051 4096 2026-12-01 16:50 run-XMvSAp
+[Info]App install path:entry-default-unsigned.hap msg:install bundle successfully.
+AppMod finish
+        "versionName": "1.0.0"
+    "updateTime": 1796137283543,
+            "updateTime": 1796137283543
+    "versionName": "1.0.0"
+force stop process successfully.
+start ability successfully.
+20869
+total 24576
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:03 run-dZOJHe
+drwx------ 2 20020051 20020051 4096 2026-12-01 17:24 run-MvvvJT
+drwx------ 2 20020051 20020051 4096 2026-12-01 16:50 run-XMvSAp
+total 32768
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:04 run-XArRHA
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:03 run-dZOJHe
+drwx------ 2 20020051 20020051 4096 2026-12-01 17:24 run-MvvvJT
+drwx------ 2 20020051 20020051 4096 2026-12-01 16:50 run-XMvSAp
+-rw-rw-rw- 1 20020051 20020051 3575 2026-12-01 23:07 /data/app/el2/100/base/com.caneda.desktop/files/12013001.xsch
+8d8bbab82ef56f245b4e71b4433a18dcf8ef4211188e2d4a4817580e4c3f2535  /data/app/el2/100/base/com.caneda.desktop/files/12013001.xsch
+--- Private save/reload across process restart ---
+20869
+force stop process successfully.
+start ability successfully.
+25081
+8d8bbab82ef56f245b4e71b4433a18dcf8ef4211188e2d4a4817580e4c3f2535  /data/app/el2/100/base/com.caneda.desktop/files/12013001.xsch
+total 49152
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:13 run-CvFprb
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:09 run-eUNmlK
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:04 run-XArRHA
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:03 run-dZOJHe
+drwx------ 2 20020051 20020051 4096 2026-12-01 17:24 run-MvvvJT
+drwx------ 2 20020051 20020051 4096 2026-12-01 16:50 run-XMvSAp
+--- Latest simulation runs after 2 kOhm retry ---
+total 57344
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:15 run-prZoYB
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:13 run-CvFprb
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:09 run-eUNmlK
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:04 run-XArRHA
+drwx------ 2 20020051 20020051 4096 2026-12-01 23:03 run-dZOJHe
+drwx------ 2 20020051 20020051 4096 2026-12-01 17:24 run-MvvvJT
+drwx------ 2 20020051 20020051 4096 2026-12-01 16:50 run-XMvSAp
+Device and host hash of saved 1 kOhm copy after the in-memory tests:
+8d8bbab82ef56f245b4e71b4433a18dcf8ef4211188e2d4a4817580e4c3f2535  /data/app/el2/100/base/com.caneda.desktop/files/12013001.xsch
+8D8BBAB82EF56F245B4E71B4433A18DCF8EF4211188E2D4A4817580E4C3F2535
+RC success then unrun diode: result, log and netlist actions disabled on diode.
+Diode run: independent result.raw with 0-60 ms plot.
+Saved copy 1 kOhm: success, invalid value: no plot and current simulation.log available.
+Failed simulation.log reports unknown parameter (invalid) and circuit not parsed.
+2 kOhm retry: input.net shows RR1 in out 2000. Opened fresh result.raw, the output rise is slower.
+The previous blue success notice was visible alongside the red failure notice.
+ls: /data/app/el2/100/base/com.caneda.desktop/files/simulations/run-prZoYB/result.raw: Permission denied
