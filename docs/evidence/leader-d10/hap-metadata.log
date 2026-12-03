@@ -1,0 +1,9 @@
+SHA256 3bf95cc3561f8ac1f87092aebc81444554507fcae0d771e966ca66285eeeab69 bytes 41385436
+app {'bundleName': 'com.caneda.desktop', 'vendor': 'example', 'versionCode': 1000000, 'versionName': '1.0.0', 'minAPIVersion': 260000026, 'targetAPIVersion': 260000026}
+deviceTypes ['tablet', '2in1']
+libs/x86_64/libcaneda.so 2537600 x86_64
+libs/x86_64/libngspice.so 7306208 x86_64
+libs/x86_64/libc++_shared.so 1294904 x86_64
+resources/resfile/share/caneda/samples/rc-lowpass/rc-lowpass.xsch 2217
+resources/resfile/share/caneda/samples/diode-rectifier/diode-rectifier.xsch 2568
+requestPermissions 18 ohos.permission.SYSTEM_FLOAT_WINDOW, ohos.permission.FILE_ACCESS_PERSIST, ohos.permission.PRINT, ohos.permission.PREPARE_APP_TERMINATE, ohos.permission.STORE_PERSISTENT_DATA, ohos.permission.INTERNET, ohos.permission.READ_PASTEBOARD, ohos.permission.CAMERA, ohos.permission.MICROPHONE, ohos.permission.CUSTOM_SCREEN_CAPTURE, ohos.permission.ACCELEROMETER, ohos.permission.GYROSCOPE, ohos.permission.APPROXIMATELY_LOCATION, ohos.permission.LOCATION, ohos.permission.GET_WIFI_INFO, ohos.permission.ACCESS_BLUETOOTH, ohos.permission.GET_FILE_ICON, ohos.permission.DISTRIBUTED_DATASYNC

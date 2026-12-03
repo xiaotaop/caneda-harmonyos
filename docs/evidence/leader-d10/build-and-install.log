@@ -1,0 +1,7 @@
+source=8efae3713586ae1169ad26698448f51d0f00450e
+Hvigor assembleHap, buildMode=debug
+> hvigor BUILD SUCCESSFUL in 1 min 16 s 754 ms
+34 tasks in total: 34 executed, 0 up-to-date
+hdc -t 127.0.0.1:5555 install -r entry-default-unsigned.hap
+install bundle successfully
+installed updateTime=1796261313610
