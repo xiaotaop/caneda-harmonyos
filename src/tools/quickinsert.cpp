@@ -87,16 +87,11 @@ namespace Caneda
                 QKeyEvent *keyEvent = static_cast<QKeyEvent*>(event);
                 if(keyEvent->key() == Qt::Key_Down) {
 
-                    // Set the row next to the currently selected one
-                    if(m_treeView->currentIndex() == m_proxyModel->index(0,0)) {
-                        m_treeView->setCurrentIndex(m_treeView->model()->index(0,0, m_treeView->rootIndex()));
-                    }
-                    else {
-                        m_treeView->setCurrentIndex(m_proxyModel->index(0,0));
-                    }
-
-                    // Set the focus in the treeview
-                    m_treeView->setFocus();
+                    // Keep the filtered selection when moving into the tree.
+                    if(!m_treeView->currentIndex().isValid() && m_filterEdit->text().isEmpty())
+                        filterTextChanged();
+                    if(m_treeView->currentIndex().isValid())
+                        m_treeView->setFocus();
 
                     return true;
                 }
@@ -114,24 +109,31 @@ namespace Caneda
         QString text = m_filterEdit->text();
         QRegExp regExp(text, Qt::CaseInsensitive, QRegExp::RegExp);
         m_proxyModel->setFilterRegExp(regExp);
-        m_treeView->setCurrentIndex(m_proxyModel->index(0,0));
         m_treeView->expandAll();
+        QModelIndex match;
+        for(QModelIndex row = m_proxyModel->index(0, 0); row.isValid();
+            row = m_treeView->indexBelow(row)) {
+            if(!(row.flags() & Qt::ItemIsSelectable))
+                continue;
+            if(!match.isValid())
+                match = row;
+            if(row.data().toString().compare(text, Qt::CaseInsensitive) == 0) {
+                match = row;
+                break;
+            }
+        }
+        m_treeView->setCurrentIndex(match);
     }
 
     //! \brief Accept the dialog and insert the selected action.
     void QuickInsert::insertItem()
     {
-        if(m_treeView->currentIndex().isValid()) {
+        const QModelIndex index = m_treeView->currentIndex();
+        if(!index.isValid() || !(index.flags() & Qt::ItemIsSelectable))
+            return;
 
-            QStandardItem *currentItem = m_model->itemFromIndex(
-                        m_proxyModel->mapToSource(m_treeView->currentIndex()));
-
-            QString item = currentItem->text();
-            QString category = currentItem->parent() ? currentItem->parent()->text() : "root";
-
-            emit itemClicked(item, category);
-        }
-
+        QStandardItem *currentItem = m_model->itemFromIndex(m_proxyModel->mapToSource(index));
+        emit itemClicked(currentItem->text(), currentItem->parent()->text());
         hide();
     }
 

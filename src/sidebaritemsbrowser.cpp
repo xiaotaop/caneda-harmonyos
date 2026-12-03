@@ -52,6 +52,7 @@ namespace Caneda
 
         if(findItems(category).isEmpty()) {
             catItem = new QStandardItem(category);
+            catItem->setSelectable(false);
             catItem->setSizeHint(QSize(150, 32));
             invisibleRootItem()->appendRow(catItem);
         }
@@ -91,6 +92,7 @@ namespace Caneda
 
         if(findItems(category).isEmpty()) {
             catItem = new QStandardItem(category);
+            catItem->setSelectable(false);
             catItem->setSizeHint(QSize(150, 32));
             invisibleRootItem()->appendRow(catItem);
         }
@@ -100,6 +102,7 @@ namespace Caneda
 
         // Append the library root to the indicated category.
         QStandardItem *libRoot = new QStandardItem(libItem->libraryName());
+        libRoot->setSelectable(false);
         catItem->appendRow(libRoot);
 
         // Get the components list and plug each one into the tree
