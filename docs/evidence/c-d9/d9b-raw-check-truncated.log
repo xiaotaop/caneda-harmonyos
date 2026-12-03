@@ -1,0 +1,4 @@
+# 负例：把归档 RAW 的最后一个完整采样点（719 索引，7 ms）删掉，头部仍声明 719 点
+$ python tests/files/check_raw_checkpoints.py <删尾点后的 raw> tests/files/samples/expected.json rc-lowpass
+point count mismatch: header says 719, file has 718 (first time 0, last time 0.00699138)
+exit=1

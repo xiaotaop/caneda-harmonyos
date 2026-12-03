@@ -1,0 +1,72 @@
+D9 · 完整 RC 流程设备运行记录（2026-12-02，复审后复测）
+设备：DevEco Studio 模拟器 127.0.0.1:5555，HarmonyOS 7.0.0.107 / API 26 / x86_64 / 2in1
+入口：hdc shell aa start -a QAbility -b com.caneda.desktop（主 ability 名为 QAbility）
+
+## 0. 两份包与源码提交
+
+| 包 | 源码提交 | HAP SHA-256 | 大小 | 用途 |
+|---|---|---|---|---|
+| D9-a（首轮） | `95ffd45d`（本地，等价远端 `ff53619b`，即 PR #29 的 D8 修复；基线为 `d14a1c49`，**不含 #34**） | `F86B2C6EC7CF91828066DEB50ABFFFEA9B42301F18EA440219113235FDADA5A3` | 41,469,876 | 首轮跑通，但网表被误插入的库元件污染；读数截图与表格不一致，已作废，只保留问题记录 |
+| D9-b（复测） | `29f3a426`（`main`，含 #34「导出波形 RAW 并更新仿真提示」） | `03B9616EF3F44EF0C2F1E8B1B062722013E09705A841EEA17FCFF62FD85B8BFE` | 41,479,908 | 本轮结论依据 |
+
+两包都带同一份 `libngspice.so`（8,637,272 字节，SHA-256 `AF8D07F39F9E0AD4CB13B25D508A93A271B33AE4B8C9A1D44316ADE71B0BE120`，
+ngspice 47 x86_64 OHOS），由 `scripts/ohos/build-ngspice.sh` 在本机重建后 stage 打包。
+D9-b 安装：`bm uninstall` + `hdc install -r`（干净安装），`updateTime=1796203120014`（17:18:39），进程 PID 3275。
+
+## 1. 首轮问题与根因（D9-a）
+
+- **网表出现 `XX1 1 2 3 4 5 CMOS_XNOR`**：包内样例与仓库样例逐字节一致
+  （`tests/files/samples/rc-lowpass/rc-lowpass.xsch`，SHA-256 `240e0acbf500b01a207f50d85387f7b2d9496743d278d7e14dc1dcfc5f9ef183`，无 `XNOR` 字样），
+  不是样例内容。首轮为了展开菜单在画布上点过两下，其中一次落在左侧元件树的 CMOS 组上，截图里 `XNOR` 处于选中态
+  （`d9-06-first-run-stray-selection.png`），随后画布点击把该元件插进了当前原理图，五个未连接引脚被自动编号为 1–5，
+  于是网表多出 `XX1 … CMOS_XNOR` 及未使用子电路定义，日志里出现 `singular matrix` 告警。该轮不能代表"未修改的包内样例"。
+- **读数截图与表格不一致**：首轮的五张截图取在缩放完成后、光标尚未落到目标点之前，状态栏显示的是当时的指针坐标
+  （例如 `0.00204906 s / 3.10173 V`），与表格记录的最终读数不是同一次采样。复审指出属实。
+
+## 2. 复测流程（D9-b）
+
+| 时刻 | 操作 | 结果 |
+|---|---|---|
+| 17:19 | `aa start --ps io.qt.appArgsJson '["…/resfile/share/caneda/samples/rc-lowpass/rc-lowpass.xsch"]'` | 打开包内样例，`R1 = 1k`、`C1 = 1u`、`PW/V1/V2/per`、`Sim1 tstep=10u tstop=7m` |
+| 17:19 | `Tools > Simulate` | 状态条：`Simulation completed. Use Tools > View circuit simulation to view the result.`（#34 更新后的提示） |
+| 17:19 | 运行目录 | `…/files/simulations/run-nBVGfW`（`simulation.log` 自报） |
+| 17:20 | `Tools > View circuit simulation` | `result.raw` 波形：`v(in)` 1 ms 阶跃 5 V，`v(out)` 一阶上升 |
+| 17:23 | 波形标签 `File > Save as to App Storage...` → `result.raw` | 复制到 `…/files/result.raw`，53,379 字节 |
+| 17:25 | 原理图标签 `Tools > Show circuit netlist` → 另存 | `…/files/input.net`，353 字节；网表只有 `CC1/RR1/VV1`、`.model C C`、`.save out in`、`.tran 10u 7m 0 10u`、`.end`，**无 `XX1`/`CMOS_XNOR`** |
+| 17:26 | `Tools > Show simulation log` → 另存 | `…/files/simulation.log`，957 字节；ngspice-47、`No. of Data Rows : 719`，无 `singular matrix` 告警 |
+| 17:26 | `hdc file recv` 三个文件 | 与上表大小一致，SHA-256 见 `d9-files-listing.txt` |
+
+本轮所有点击只落在菜单、标签和对话框上，没有在画布或元件树上点击。
+
+## 3. RAW 五点核对
+
+`result.raw` 为 ASCII 瞬态数据：`Plotname=Transient Analysis`，3 个变量 `time, v(in), v(out)`，719 点，
+`t ∈ [0, 0.007]`。用仓库内 `tests/files/check_raw_checkpoints.py` 按 `expected.json` 取最近采样点
+（与 C 的 D6 口径一致；脚本读 `v(out)` 列，容忍 `out`/`v(out)` 两种变量名）：
+
+```
+$ python tests/files/check_raw_checkpoints.py <取回的 result.raw> tests/files/samples/expected.json rc-lowpass
+plot=Transient Analysis vars=3 points=719 t=[0, 0.007]
+columns: time, v(in), v(out)
+   time(s)  sample(s)   measured   expected      diff    tol  result
+  0.000500   0.000503   0.000000   0.000000  0.000000  0.003  PASS
+  0.002003   0.002003   3.164797   3.165195  0.000398  0.010  PASS
+  0.004003   0.004003   4.751636   4.751686  0.000050  0.010  PASS
+  0.006003   0.006003   4.966388   4.966394  0.000006  0.010  PASS
+  0.007000   0.007000   4.987601   4.987600  0.000001  0.010  PASS
+worst |diff| = 0.000398 V, 5/5 within tolerance
+```
+
+脚本先校验完整性再比较：实际点数必须等于头部 `No. Points`，检查点必须落在采样区间内且最近采样距目标不超过 10.1 µs；
+否则报错并以非零退出。负例（删掉 7 ms 尾点、头部仍写 719）输出 `point count mismatch: header says 719, file has 718`，
+退出码 1，见 `d9b-raw-check-truncated.log`。
+
+与桌面基线（`docs/evidence/b-d5/desktop-fixed.raw.gz`）在同一组检查点上的偏差一致（0.000398 V），
+说明包内 ngspice 与桌面 ngspice-47 对同一网表给出相同结果。
+
+## 4. 结论
+
+- D9-b 上完整 RC 流程通过：未修改的包内样例 → 生成网表 → 包内 libngspice → 波形 → RAW 取回 → 五点全部在容差内。
+- 首轮 D9-a 的 `XX1` 与截图错位都是操作/留证问题，不是样例或应用缺陷；相关结论已按本轮重写。
+- #34 的「Save as to App Storage 复制 RAW」使运行目录 0700 不再是取数障碍；本轮所有数值来自 RAW 文件本身。
+- 仍待：组长 D9 统一 Alpha 包到位后复跑本流程；C5（整流）、C6（仿真失败恢复）按计划在 D10/D11。
