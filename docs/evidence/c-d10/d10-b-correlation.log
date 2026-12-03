@@ -1,0 +1,23 @@
+# D10 B 组：每次启动的 io.qt.appArgsJson 与实际路径（hilog QAbilityStage::onAcceptWant）
+
+case empty.xsch  pid=10973  launched_at=12-03 09:15:30.706  app_processes=1
+  io.qt.appArgsJson = [\"/data/storage/el1/bundle/entry/resources/resfile/share/caneda/testcases/empty.xsch\"]
+
+case truncated.xsch  pid=11271  launched_at=12-03 09:15:37.099  app_processes=1
+  io.qt.appArgsJson = [\"/data/storage/el1/bundle/entry/resources/resfile/share/caneda/testcases/truncated.xsch\"]
+
+case wrong-root.xsch  pid=11409  launched_at=12-03 09:15:43.582  app_processes=1
+  io.qt.appArgsJson = [\"/data/storage/el1/bundle/entry/resources/resfile/share/caneda/testcases/wrong-root.xsch\"]
+
+case future-version.xsch  pid=11542  launched_at=12-03 09:15:50.077  app_processes=1
+  io.qt.appArgsJson = [\"/data/storage/el1/bundle/entry/resources/resfile/share/caneda/testcases/future-version.xsch\"]
+
+case unknown-component.xsch  pid=11673  launched_at=12-03 09:15:56.597  app_processes=1
+  io.qt.appArgsJson = [\"/data/storage/el1/bundle/entry/resources/resfile/share/caneda/testcases/unknown-component.xsch\"]
+
+case missing-library.xsch  pid=11796  launched_at=12-03 09:16:03.273  app_processes=1
+  io.qt.appArgsJson = [\"/data/storage/el1/bundle/entry/resources/resfile/share/caneda/testcases/missing-library.xsch\"]
+
+case dangling-wire.xsch  pid=11938  launched_at=12-03 09:16:09.869  app_processes=1
+  io.qt.appArgsJson = [\"/data/storage/el1/bundle/entry/resources/resfile/share/caneda/testcases/dangling-wire.xsch\"]
+
