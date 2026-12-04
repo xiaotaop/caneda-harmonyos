@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE caneda>
+<caneda version="0.4.0">
+ <components>
+  <component name="Behavioural Voltage Source" library="Sources" pos="100,100" transform="1,0,0,1,0,0">
+   <properties pos="-23,36">
+    <property name="label" value="drive" visible="true"/>
+    <property name="expression" value="sin(1000*time)" visible="true"/>
+   </properties>
+  </component>
+  <component name="Resistor" library="Passive" pos="240,70" transform="1,0,0,1,0,0">
+   <properties pos="-23,10">
+    <property name="label" value="load" visible="true"/>
+    <property name="R" value="1k" visible="true"/>
+   </properties>
+  </component>
+  <component name="Transient Simulation" library="Simulations" pos="450,110" transform="1,0,0,1,0,0">
+   <properties pos="-23,26">
+    <property name="label" value="Sim1" visible="true"/>
+    <property name="tstep" value="10u" visible="true"/>
+    <property name="tstop" value="7m" visible="true"/>
+    <property name="tstart" value="0" visible="false"/>
+    <property name="tmax" value="10u" visible="false"/>
+    <property name="uic" value="" visible="false"/>
+   </properties>
+  </component>
+ </components>
+ <ports>
+  <port name="out" pos="160,70"/>
+  <port name="ground" pos="100,150"/>
+ </ports>
+ <wires>
+  <wire start="100,70" end="160,70"/>
+  <wire start="160,70" end="220,70"/>
+  <wire start="260,70" end="300,70"/>
+  <wire start="300,70" end="300,150"/>
+  <wire start="300,150" end="100,150"/>
+  <wire start="100,150" end="100,130"/>
+ </wires>
+</caneda>
