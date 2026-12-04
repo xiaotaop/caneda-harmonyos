@@ -1,0 +1,13 @@
+2026-12-04 · Ubuntu 22.04 x86_64 · Qt 5.15.3 · libngspice 36.
+Actual Tools > Simulate and the property dialog were exercised on the same schematic.
+Baseline: abort at 0.001 s published 138 partial points.
+Fixed: failed run kept simulation.log and input.net, left the waveform action disabled, and wrote no RAW.
+run-zhIsmA: 708 points through 7 ms, v(out)=0.656986599 V.
+run-lxldHE: 708 points through 7 ms, v(out)=0.656986599 V.
+run-oRLdjr: 708 points through 7 ms, v(out)=0.656986599 V.
+PASS: all three successful traces match at every sample.
+
+Desktop command-line ngspice 47 reproduced the diagnostics:
+doAnalyses: TRAN:  Timestep too small; time = 0.001, timestep = 1.25e-17: trouble with node "out"
+run simulation(s) aborted
+No. of Data Rows : 138

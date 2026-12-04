@@ -17,12 +17,18 @@ namespace
         bool initialized = false;
         bool exited = false;
         bool hasCircuit = false;
+        bool analysisAborted = false;
     };
 
     int captureOutput(char *message, int, void *context)
     {
         auto &engine = *static_cast<Engine *>(context);
-        engine.diagnostics.append(message).append('\n');
+        const QByteArray line(message);
+        engine.diagnostics.append(line).append('\n');
+        // ngspice can return 0 from run and retain a partial plot on abort.
+        if(line.startsWith("stderr ") && line.trimmed().endsWith("simulation(s) aborted")) {
+            engine.analysisAborted = true;
+        }
         return 0;
     }
 
@@ -78,13 +84,20 @@ namespace
         if(!engine.initialized || engine.exited) {
             return QStringLiteral("Could not initialize libngspice.");
         }
-        if(command("destroy all") || (engine.hasCircuit && command("remcirc")) || engine.exited) {
+        if(command("destroy all") || (engine.hasCircuit && command("remcirc")) ||
+           engine.exited || QByteArray(ngSpice_CurPlot()) != "const") {
             return QStringLiteral("Could not clear the previous ngspice run.");
         }
 
         engine.hasCircuit = true;
-        if(ngSpice_Circ(deck.data()) || engine.exited ||
-           command("run") || engine.exited || !hasNewPlot()) {
+        if(ngSpice_Circ(deck.data()) || engine.exited) {
+            return QStringLiteral("ngspice could not load the netlist. See simulation.log.");
+        }
+        const int runStatus = command("run");
+        if(engine.analysisAborted) {
+            return QStringLiteral("ngspice stopped before completing the simulation. See simulation.log.");
+        }
+        if(runStatus || engine.exited || !hasNewPlot()) {
             return QStringLiteral("ngspice did not produce a plot. See simulation.log.");
         }
 
@@ -112,6 +125,7 @@ QString Caneda::runNgspice(const QString &directory)
     static Engine *const engine = new Engine;
     QMutexLocker lock(&engine->mutex);
     engine->diagnostics.clear();
+    engine->analysisAborted = false;
     const QString error = simulate(*engine, directory);
     QFile log(QDir(directory).filePath("simulation.log"));
     if(!log.open(QIODevice::WriteOnly) ||
