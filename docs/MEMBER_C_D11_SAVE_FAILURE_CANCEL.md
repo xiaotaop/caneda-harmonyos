@@ -39,7 +39,7 @@
 | 步骤 | 结果 | 证据 |
 |---|---|---|
 | 关闭 A6 的 `Cannot save document!` | 立刻再弹出第二个错误框：标题是文件路径 `/data/storage/el1/bundle/entry/resources/resfile/...`，正文为空，只有一个 `OK` | [重复空错误框](evidence/c-d11/d11-a8-duplicate-empty.png) |
-| 关闭第二个对话框后继续操作 | 应用正常响应；随后执行 `File > Save as to App Storage...` 成功写出 `rc-lowpass.xsch`（3575 字节，SHA-256 `c1f46aeb…`，与 D5/D7 另存副本一致），进程未重启 | [失败后另存成功](evidence/c-d11/d11-a8-save-after-failure.png) · [归档副本](evidence/c-d11/d11-saved-rc-lowpass.xsch) |
+| 关闭第二个对话框后继续操作（**未做编辑**） | 应用正常响应；直接执行 `File > Save as to App Storage...` 成功写出 `rc-lowpass.xsch`（3575 字节，SHA-256 `c1f46aeb…`，与 D5/D7 另存副本一致），进程未重启。由此只能确认「可继续操作并另存」；**编辑恢复未单独验证**（本轮未在保存失败后修改元件参数） | [失败后另存成功](evidence/c-d11/d11-a8-save-after-failure.png) · [归档副本](evidence/c-d11/d11-saved-rc-lowpass.xsch) |
 
 根因与 D4 记录一致：`FormatXmlSchematic::save()` 在 `QFile::open` 失败时已经弹了 `Cannot save document!`，但没有回填 `errorMessage`，外层 `MainWindow::save()` 仍按失败再弹一次 `"%1 : File save error"`，于是出现标题为路径、正文为空的重复框（C-D4-01，未修）。
 
@@ -49,7 +49,7 @@
 
 - A6 通过：只读路径保存失败提示可读，应用不崩溃。
 - A7 通过（应用存储对话框）：文档未修改、目录无残留；系统选择器的媒体目录残留仍不可核验。
-- A8 部分通过：打开失败分支可继续编辑与保存已验证，但重复空错误框仍在（C-D4-01），写入/关闭失败分支未验证。
+- A8 部分通过：可继续操作并另存已验证，**编辑恢复未单独验证**；重复空错误框仍在（C-D4-01），写入/关闭失败分支未验证。
 - 被测包仍是 C 自建的 D10 调试包，不是组长 D9 的统一 Alpha 包；Alpha 包到位后需复跑 A6/A7 与 A8 的打开失败分支。
 
 ## 6. 本次归档
