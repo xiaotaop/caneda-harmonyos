@@ -1,0 +1,13 @@
+Initial amplitude = 1 V
+run-BpouAk success; 708 points; at 7 ms 0.656986599 V; max analytic error 1.11e-15 V; Bdrive out 0 V=sin(1000*time)
+run-UzBLiF aborted at 1 ms; no result.raw; Bdrive out 0 V=(time < 1m ? 0 : (v(out) > 0.5 ? 0 : 1))
+run-xokROX success; 708 points; at 7 ms 0.656986599 V; max analytic error 1.11e-15 V; Bdrive out 0 V=sin(1000*time)
+run-khoXhn success; 708 points; at 7 ms 0.656986599 V; max analytic error 1.11e-15 V; Bdrive out 0 V=sin(1000*time)
+PASS: repaired and repeated time/voltage samples match.
+
+Initial amplitude = 2 V
+run-QyhkzC success; 708 points; at 7 ms 1.313973197 V; max analytic error 2.22e-15 V; Bdrive out 0 V=2*sin(1000*time)
+run-zdPUgd aborted at 1 ms; no result.raw; Bdrive out 0 V=(time < 1m ? 0 : (v(out) > 0.5 ? 0 : 1))
+run-MlNEqz success; 708 points; at 7 ms 0.656986599 V; max analytic error 1.11e-15 V; Bdrive out 0 V=sin(1000*time)
+run-PBBjgV success; 708 points; at 7 ms 0.656986599 V; max analytic error 1.11e-15 V; Bdrive out 0 V=sin(1000*time)
+PASS: repaired and repeated time/voltage samples match.
