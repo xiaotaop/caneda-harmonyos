@@ -26,7 +26,7 @@
 ## 3. 清点中确认的三件事
 
 1. **ngspice 是混合许可证**，不是单一 BSD。`NGSPICE-COPYING` 列出 `src/maths/KLU`（LGPLv2）、`src/frontend/numparam`（LGPLv2 or newer）、`src/osdi`（MPLv2.0）、`src/xspice`（public domain，其中 `icm/table` 为 GPLv2+）等。本轮构建用 `--disable-xspice --disable-osdi`，因此入包库不含 xspice 与 osdi，但 **KLU 与 numparam 仍在库内**，LGPLv2 条款适用于这两个子模块。这一点清单里单独写明了。
-2. **Qt / Qwt / libc++ 的许可证全文没有入包**。LGPLv3 与 Apache-2.0 都要求随分发附带许可证文本，这是当前最大的缺口，已列入 §4 待办并建议由 C 修改 `build_caneda_hap.ps1` 补入 `resfile/share/caneda/licenses/`。
+2. **Qt / Qwt / libc++ 的许可证全文没有入包**。LGPLv3 与 Apache-2.0 都要求随分发附带许可证文本，这是当前最大的缺口，已列入 §4 待办并建议由 C 修改 `build_caneda_hap.ps1` 补入 `resfile/share/caneda/licenses/`。同时「动态链接即满足 LGPLv3 库替换要求」**本轮不作结论**：独立 `.so` 只说明当前链接与打包方式，签名包中替换修改版 Qt 后能否重打包并运行仍待候选包阶段验证（清单 §3.4 已列出拟采用与待验证的四项途径）。
 3. **权限来自 Qt Stage 模板默认值**，共 18 项，其中只有文件读写、打印、网络兜底、退出前保存与本应用功能相关；相机、麦克风、定位、蓝牙、陀螺仪等 13 项均不依赖。文案里逐项列出并建议提审前裁剪，本轮未改动模板。
 
 ## 4. 结论边界
@@ -35,7 +35,8 @@
 - **OpenSSL 未随包分发**：`qtbase/src/3rdparty/ohos-openssl` 只有头文件（`OpenSSL 3.0.7 1 Nov 2022`），Qt Network 运行时是否链接系统 OpenSSL 未核实。
 - **商店文案的功能声明**只写了验收表里已留证的行为；未验证或存在限制的项目放在「已知限制」，不进卖点。整流纹波、C-D4-01、C-D4-02、真机验证、x86_64 限制都如实列出。
 - **本轮不涉及**截图整理（成员 A 负责）与仿真日志说明（成员 B 负责）；文案里只列了可复用的现有证据截图作为候选。
-- **正式包复核**：签名包出包后需重新解包核对清单，尤其确认 `libngspice.so` 仍是关闭 XSPICE/OSDI 的构建。
+- **正式包复核**：签名包出包后需重新解包核对清单，尤其确认 `libngspice.so` 仍是关闭 XSPICE/OSDI 的构建。本轮清点基于 C 自建的 D10 调试包 `A2431C30…`；组长另行用 D11 签名演练 APP 复核（解包后同样只发现 Caneda 与 ngspice 的许可文本），该签名演练包未经 C 独立复核，两者一致性待候选包阶段确认。
+- **Qt 拟用许可证待确认**：清单按 LGPL-3.0-only 记录，若改用商业授权需改写 §2/§3.4。
 
 ## 5. 本次归档
 

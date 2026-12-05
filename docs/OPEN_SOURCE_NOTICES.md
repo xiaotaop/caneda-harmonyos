@@ -26,7 +26,7 @@
 | Qwt | 6.1.6 | `libqwt.so` | Qwt License 1.0（LGPL + 两项例外，见 §3） | **否** |
 | LLVM libc++ 运行时 | 随 DevEco Native SDK 26.0.0.105 | `libc++_shared.so` | Apache-2.0 WITH LLVM-exception | **否** |
 
-Qt 与 Qwt 的二进制均为动态链接（`libQt5*.so`、`libqwt.so` 独立入包），符合 LGPL 动态链接的分发形式；未对 Qt/Qwt 做修改。
+Qt 与 Qwt 的二进制均以独立 `.so` 入包，未对 Qt/Qwt 做修改。这只说明**当前的链接与打包方式**；签名发布包中「用户可用自行修改的 Qt 库替换本包所带库」这一 LGPLv3 要求是否成立，**尚待核实**（见 §3.4 与 §4）。
 
 ## 3. 需要注意的许可证条款
 
@@ -57,19 +57,38 @@ Qwt License 1.0 在 LGPL 之上加了两项例外（原文见 `qwt-6.1.6/COPYING
 
 本包为动态链接，两项例外均未触发；未修改 Qwt。
 
-### 3.4 Qt：LGPLv3 与随包许可证
+### 3.4 Qt：LGPLv3 条款与待核实的替换途径
 
-Qt 以 LGPL-3.0-only 分发。LGPLv3 要求分发时附带许可证全文，并允许用户替换为自行修改的 Qt 库——动态链接形式满足该要求。**当前包内没有 Qt / Qwt / libc++ 的许可证文本**（见 §4）。
+拟采用 **LGPL-3.0-only** 分发 Qt（源码头 `SPDX-License-Identifier: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only`）。该选择尚需组长确认；若改用商业授权，本节需相应改写。
+
+LGPLv3 的两项要求与当前状态：
+
+| 要求 | 当前状态 | 结论 |
+|---|---|---|
+| 随分发附带许可证全文 | 包内**没有** Qt / Qwt / libc++ 的许可证文本 | **未满足**，候选包待办（§4） |
+| 允许用户用自行修改的 Qt 库替换本包所带库 | 入包形式为独立 `.so`，但签名发布包中「替换 → 重打包 → 正常运行」的途径未验证 | **待核实**，不写作已满足 |
+
+「动态链接即满足 LGPLv3 库替换要求」这一结论**本轮不成立**：独立 `.so` 只能证明当前的链接与打包方式，不能证明签名发布包在替换修改版 Qt 后仍可重打包与运行。参考 [Qt 开源许可说明](https://www.qt.io/faq/qt-open-source-licensing)。
+
+拟采用与待验证的途径（候选包阶段执行）：
+
+1. **许可证入包**：把 Qt 源码树的 `LICENSE.LGPLv3`、`qwt/COPYING`、LLVM `LICENSE.TXT` 放入 `resfile/share/caneda/licenses/`，并在商店页与包内注明。
+2. **源码获取**：在商店页注明 Qt 5.15.16 源码地址、本项目所用补丁，以及 Qwt 6.1.6 与 ngspice 47 的源码来源。
+3. **替换途径验证**：以一份自行修改的 Qt 库（例如仅改动版本字符串或任意一处）替换包内同名 `.so`，重新打包并在模拟器上启动，确认应用正常运行且仍可仿真——用来证明替换途径可行。
+4. **未修改声明**：确认入包的 Qt / Qwt 与上游构建逐字节一致（当前仅确认未改源码，未做二进制比对）。
 
 ## 4. 待办与缺口
 
 | 缺口 | 说明 | 建议负责人 |
 |---|---|---|
-| Qt / Qwt / libc++ 许可证全文未入包 | LGPLv3 与 Apache-2.0 均要求随分发附带许可证文本；建议把 `LICENSE.LGPLv3`、`qwt/COPYING`、LLVM `LICENSE.TXT` 放入 `resfile/share/caneda/licenses/` | 成员 C（需改 `build_caneda_hap.ps1`） |
+| Qt / Qwt / libc++ 许可证全文未入包 | LGPLv3 与 Apache-2.0 均要求随分发附带许可证文本；建议把 `LICENSE.LGPLv3`、`qwt/COPYING`、LLVM `LICENSE.TXT` 放入 `resfile/share/caneda/licenses/` | 成员 C（需改 `build_caneda_hap.ps1`），候选包阶段 |
 | Qt 源码获取方式 | LGPLv3 要求提供或指明源码获取途径；需在商店页注明 Qt 5.15.16 源码地址与本项目所用补丁 | 组长 / 发布材料 |
+| **库替换途径未验证** | 用修改版 Qt 库替换包内 `.so` 后能否重打包并正常运行，尚未验证；见 §3.4 第 3 项 | 成员 C，候选包阶段 |
+| **Qt 拟用许可证待确认** | 本清单按 LGPL-3.0-only 记录；若改商业授权需改写 §2/§3.4 | 组长 |
 | 是否启用 Qt 商业许可 | 若后续改用商业授权，本清单中 Qt 各项的许可证需相应改写 | 组长 |
 | ngspice 商标与署名 | Modified BSD 要求保留版权声明，已随包；是否需要额外署名段落待定 | 组长 |
 | 正式包复核 | 正式签名包出包后需重新解包核对本清单（尤其 `libngspice.so` 是否仍为关闭 XSPICE/OSDI 的构建） | 成员 C |
+| **包体复核来源** | 本轮清点基于 C 自建的 D10 调试包 `A2431C30…`；组长另行用 D11 签名演练 APP 复核，解包后同样只发现 Caneda 与 ngspice 的许可文本。该签名演练包**未经 C 独立复核**，两者一致性待候选包阶段确认 | 成员 C / 组长 |
 
 ## 5. 未核实项
 
