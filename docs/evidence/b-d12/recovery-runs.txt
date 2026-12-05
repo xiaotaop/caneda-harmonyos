@@ -1,0 +1,32 @@
+Captured 2026-12-04; archived and verified 2026-12-05 (Asia/Shanghai).
+Ubuntu 22.04 x86_64, Qt 5.15.3, libngspice 36, Caneda D11 recovery probe.
+Container app-data paths are normalized to <app-data>; progress line endings are normalized.
+Netlist SHA-256 values and RAW observations are from the original run files.
+
+desktop-abort-before.log | run-xCOWUY
+source: 8efae3713586ae1169ad26698448f51d0f00450e
+input.net SHA-256: 96d33a02697d3f8a0a39dfdb916e054c15c8012878435ef995867082a8f33afd
+RAW: 138 points, last t=0.001 s, v(out)=0 V
+
+desktop-first.log | run-zhIsmA
+source: 36fc5ac6e1f35c82fa45f6ba24635dacee9bec8a
+input.net SHA-256: bbc41772178a879a18d0cfb6facbe4d189db40d50bd2923d5e9738765a0f6627
+RAW: 708 points, last t=0.007 s, v(out)=0.656986598719 V
+
+desktop-abort-after.log | run-biwoqA
+source: 36fc5ac6e1f35c82fa45f6ba24635dacee9bec8a
+input.net SHA-256: 96d33a02697d3f8a0a39dfdb916e054c15c8012878435ef995867082a8f33afd
+RAW: absent, waveform action disabled (probe)
+
+desktop-retry.log | run-lxldHE
+source: 36fc5ac6e1f35c82fa45f6ba24635dacee9bec8a
+input.net SHA-256: bbc41772178a879a18d0cfb6facbe4d189db40d50bd2923d5e9738765a0f6627
+RAW: 708 points, last t=0.007 s, v(out)=0.656986598719 V
+
+desktop-repeat.log | run-oRLdjr
+source: 36fc5ac6e1f35c82fa45f6ba24635dacee9bec8a
+input.net SHA-256: bbc41772178a879a18d0cfb6facbe4d189db40d50bd2923d5e9738765a0f6627
+RAW: 708 points, last t=0.007 s, v(out)=0.656986598719 V
+
+The before/after aborted runs used identical netlists.
+All three successful time and voltage traces match point for point.

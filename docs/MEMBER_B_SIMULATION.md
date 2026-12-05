@@ -72,4 +72,6 @@ python3 tests/files/verify_samples.py --ngspice ngspice --keep rc-lowpass
 
 11/28 D5 已归档固定网表、桌面样例和 arm64 HAP 的原始 RC 波形及复核命令。[D5 RC 对照归档](MEMBER_B_D5.md)
 
+12/05 D12 已归档 RC、整流和瞬态中断的日志与对应输入，并记录候选 HAP 同包复验步骤。[D12 仿真日志与候选包复验](MEMBER_B_D12.md)
+
 参考 [ngspice 源码发布页](https://ngspice.sourceforge.io/download.html)、[ngspice Shared Library](https://ngspice.sourceforge.io/shared.html) 和 [Qt 5.15.16 鸿蒙移植说明](https://wiki.qt.io/Qt_for_HarmonyOS/Qt5.15.16_Open_Source_Release_for_HarmonyOS)。
