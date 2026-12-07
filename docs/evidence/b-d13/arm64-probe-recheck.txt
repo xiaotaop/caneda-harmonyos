@@ -1,0 +1,22 @@
+2026-12-06 (Asia/Shanghai) · MateBook Pro PC emulator · independent D7 probe HAP
+HAP caneda-d7-fixed-rc-arm64-v8a.hap SHA-256 7a6cfb4cbeb445955c8e040c4af5b47d64af81dd4701da88f294ac4ad536adbb
+Target 127.0.0.1:5555 · ABI arm64-v8a
+OpenHarmony-7.0.0.105
+26
+HDC install -r and EntryAbility start succeeded.
+12-06 22:54:40.944  9200  9200 W A00000/com.example.canedangspiceprobe/CanedaSpice: rc-1796568880807 cli=execve errno=13; shared=points=719; invalid=unknown subckt; plot=const; retry=points=719
+
+Retrieved file hashes:
+d704a93751e6ec45fa733a49b67360f86fd356dd8965e07c80eb52401c8abcce  rc-lowpass.net
+978c15cf53faf92dde4fee0db271f02cd4b83fc2dbb9194880ccc0c5e64004ec  shared.raw
+978c15cf53faf92dde4fee0db271f02cd4b83fc2dbb9194880ccc0c5e64004ec  shared-retry.raw
+PASS: returned netlist matches rc-step.cir byte for byte; first and retry RAW files match byte for byte.
+PASS: all 719 time and v(out) pairs also match the archived desktop trace.
+
+First run versus the analytical RC response:
+0.500 ms: 0.000000 V, expected 0.000000 V, error 0.000000 V
+2.003 ms: 3.165218 V, expected 3.165195 V, error 0.000022 V
+4.003 ms: 4.751693 V, expected 4.751686 V, error 0.000007 V
+6.003 ms: 4.966396 V, expected 4.966394 V, error 0.000002 V
+7.000 ms: 4.987601 V, expected 4.987600 V, error 0.000001 V
+PASS: 719 points, all checkpoints within 3 mV
