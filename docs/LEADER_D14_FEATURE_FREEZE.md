@@ -6,7 +6,8 @@
 
 - 发布分支为 `release/harmony-first`，D15 首个候选包以主干提交 `c1f8217c05e5e6fc35f7a9672a7cda219cdb7f1b` 为构建基线。该提交的桌面构建和 Stage 生成器 CI 已通过。候选包的模拟器验收从 D15 开始，按实际 HAP 哈希记录结果。[冻结提交](https://github.com/xiaotaop/caneda-harmonyos/commit/c1f8217c05e5e6fc35f7a9672a7cda219cdb7f1b) · [CI](https://github.com/xiaotaop/caneda-harmonyos/actions/runs/47738827725/job/146365056927)
 - 基线已包含 #39 快速插入焦点及快捷键修复、#40 仿真中断后拒绝部分波形修复，以及 #47 上架资料核对、#46 与 #49 验证汇总。#39、#40 在 D15 候选 HAP 上做专项复测。[#39](https://github.com/xiaotaop/caneda-harmonyos/pull/39) · [#40](https://github.com/xiaotaop/caneda-harmonyos/pull/40) · [D13 首发材料核对](LEADER_D13_RELEASE_GAPS.md)
-- #48 的窗口和键鼠覆盖记录、#50 的两套样例复跑记录仍待审核流程完成。其中 #50 的被测调试包以 `0a0df52c` 为源码，已归档的 RAW 可复核两组数值，同包安装证据仍待补齐。D15 验收使用组长从上述冻结基线构建的 HAP。[#48](https://github.com/xiaotaop/caneda-harmonyos/pull/48) · [#50 审核记录](https://github.com/xiaotaop/caneda-harmonyos/pull/50#pullrequestreview-6216507553)
+- #48 的窗口和键鼠覆盖记录已合入 `main`。[#48](https://github.com/xiaotaop/caneda-harmonyos/pull/48)
+- #50 的 D14 两套样例复跑记录已获组长批准，待合并。被测调试包的源码为成员 C 的 Alpha 构建基线 `0a0df52c`。提交 `7698a154` 已归档安装成功输出、设备包的 `updateTime`、两次启动 PID 和运行目录，可结合两份 RAW 追溯同一次安装下的两套流程。模拟器上的已安装 HAP 无法通过 shell 回读，设备侧哈希无法直接校验。D15 验收使用组长从 `c1f8217c` 构建的新 HAP。[#50 安装与运行记录](https://github.com/xiaotaop/caneda-harmonyos/blob/7698a154ce88e1f1558813f6cc18dfd03ca41b45/docs/evidence/c-d14/d14-install-and-runtime.log) · [#50 批准记录](https://github.com/xiaotaop/caneda-harmonyos/pull/50#pullrequestreview-6216864911)
 
 ## 缺陷负责人
 
