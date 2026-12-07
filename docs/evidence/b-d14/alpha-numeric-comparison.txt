@@ -1,0 +1,45 @@
+2026-12-07 D14: x86_64 API 26 Alpha HAP vs macOS arm64 ngspice 47.
+Alpha source 0a0df52c; HAP SHA-256 C3F7C734C8223C5F5A5DB698BDD5FAE97E1485381C5F9693C2FF16823BDD0E6E.
+Archived evidence revision 7698a154ce88e1f1558813f6cc18dfd03ca41b45 (PR #50).
+
+SHA-256 of decompressed D14 RAWs and desktop reference decks:
+7cda8a75f594fc4214bb72a5be5410e44375211e06520bb0edf640fa54677711  d14-rc.raw
+2d19f26fea7dbd15945581cd436b72a9cd1632534718e7a22c8b96e6c2776374  d14-diode.raw
+daaa315ed62f50ec45cb6a20265e83e7f0a5fcde6961371ea3204034505c1d9c  rc.net
+03199effa557221c731bdfd5adbcde33e6b503a42851f68f7f47333350482d69  diode.net
+
+Checkpoint checks:
+raw: d14-rc.raw.gz
+plot=Transient Analysis vars=3 points=719 t=[0, 0.007]
+columns: time, v(in), v(out)
+   time(s)  sample(s)   measured   expected      diff     tol  result
+  0.000500   0.000503   0.000000   0.000000  0.000000   0.003  PASS
+  0.002003   0.002003   3.164797   3.165195  0.000398   0.010  PASS
+  0.004003   0.004003   4.751636   4.751686  0.000050   0.010  PASS
+  0.006003   0.006003   4.966388   4.966394  0.000006   0.010  PASS
+  0.007000   0.007000   4.987601   4.987600  0.000001   0.010  PASS
+worst |diff| = 0.000398 V, 5/5 within tolerance
+raw: d14-diode.raw.gz
+plot=Transient Analysis vars=3 points=6008 t=[0, 0.06]
+columns: time, v(in), v(out)
+   time(s)  sample(s)   measured   expected      diff     tol  result
+  0.030000   0.030003   9.158440   9.064500  0.093940   0.300  PASS
+  0.040000   0.040003   8.965638   8.888400  0.077238   0.300  PASS
+  0.050000   0.050003   9.158440   9.064500  0.093940   0.300  PASS
+worst |diff| = 0.093940 V, 3/3 within tolerance
+
+Comparison with newly rerun desktop reference decks:
+719 identical sampling times from 0 to 0.007 s
+v(in): max |OHOS - desktop| = 0 V
+v(out): max |OHOS - desktop| = 1.86517468e-14 V
+PASS: both voltage traces match within 1e-09 V
+6008 identical sampling times from 0 to 0.06 s
+v(in): max |OHOS - desktop| = 2.66453526e-15 V
+v(out): max |OHOS - desktop| = 1.88293825e-13 V
+OHOS: 2001 ripple samples, min=8.888411335 V, max=9.249498781 V, peak-to-peak=0.361087446 V
+desktop: 2001 ripple samples, min=8.888411335 V, max=9.249498781 V, peak-to-peak=0.361087446 V
+PASS: both voltage traces match within 1e-09 V
+
+Exact comparison with historical OHOS traces:
+PASS d14-rc.raw.gz: all 719 (time, v(in), v(out)) samples exactly match docs/evidence/c-d9/d9b-result.raw.gz
+PASS d14-diode.raw.gz: all 6008 (time, v(in), v(out)) samples exactly match docs/evidence/c-d10/d10-diode.raw.gz
