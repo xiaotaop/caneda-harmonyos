@@ -76,4 +76,6 @@ python3 tests/files/verify_samples.py --ngspice ngspice --keep rc-lowpass
 
 12/06 D13 核对了各 ABI 和调试包的模拟器证据，并复跑 ARM64 固定 RC 与失败后重试。[D13 模拟器仿真覆盖](MEMBER_B_D13.md)
 
+12/07 D14 完成同一 Alpha HAP 的 RC 和整流数值对照，两套样例的全部检查点通过。[D14 同包数值对照](MEMBER_B_D14.md)
+
 参考 [ngspice 源码发布页](https://ngspice.sourceforge.io/download.html)、[ngspice Shared Library](https://ngspice.sourceforge.io/shared.html) 和 [Qt 5.15.16 鸿蒙移植说明](https://wiki.qt.io/Qt_for_HarmonyOS/Qt5.15.16_Open_Source_Release_for_HarmonyOS)。
