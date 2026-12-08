@@ -1,0 +1,125 @@
+D15 干净安装回归与复测 · 设备运行记录（2026-12-08）
+设备：DevEco Studio 模拟器 127.0.0.1:5557，HarmonyOS 7.0.0.107 / API 26 / x86_64 / 2in1
+入口：hdc shell aa start -a QAbility -b com.caneda.desktop
+
+## 0. 被测包与基线说明
+
+| 项目 | 值 |
+|---|---|
+| 构建基线 | `c1f8217c05e5e6fc35f7a9672a7cda219cdb7f1b`（`release/harmony-first` 的 D15 发布冻结基线，见 #51） |
+| HAP | `entry-default-unsigned.hap`，41,484,372 字节，SHA-256 `603497980BB039A976C0D72503285A93AD89225E68DC5BA0C06F6F444E627942` |
+| 构建 | `platform/harmonyos/build_caneda_hap.ps1 -NgspiceStage <stage>`，由成员 C 从冻结基线 tarball 构建 |
+
+**重要限定**：组长 D15 的分工是「从冻结提交构建 HAP 并向三位成员提供同一份 HAP」。截至本轮记录，
+**组长的候选 HAP 尚未提供**（仓库无 D15 文档，本机 `official-build` 仍是 11/28 的 `1c189d52…`）。
+因此本轮使用**成员 C 从同一冻结基线 `c1f8217c` 自行构建的包**。它与组长候选包同源同基线，
+但**不是同一份 HAP**；三人的「同一候选 HAP」回归需在组长提供 HAP 后重做。
+
+包内构成：15 个 `libs/x86_64/*.so`（含 `libngspice.so` 7,305,520 字节）、`resfile/share/caneda/samples/`
+下两套样例与 `expected.json`、Caneda 与 ngspice 许可证文本。**不含 `testcases/`**（`build_caneda_hap.ps1`
+不打包负例文件，只有成员 C 的 D10 变体包追加过）。
+
+## 1. D1 干净安装回归（通过）
+
+| 步骤 | 命令 / 结果 |
+|---|---|
+| 卸载前确认已安装 | `bm dump -a \| grep -i caneda` → `com.caneda.desktop` |
+| 卸载 | `bm uninstall -n com.caneda.desktop` → `uninstall bundle successfully.` |
+| 卸载后核对（关键） | `bm dump -a \| grep -ci caneda` → `0`；`/data/app/el2/100/base/com.caneda.desktop` → `No such file or directory`；`/data/app/el1/bundle/public/com.caneda.desktop` → `No such file or directory` |
+| 安装 | `hdc install -r <hap>` → `install bundle successfully.` / `AppMod finish` |
+| 设备侧包信息 | `uid=20020050`、`hapPath=/data/app/el1/bundle/public/com.caneda.desktop/entry.hap`、`updateTime` 见下 |
+| 启动 | `aa start -a QAbility` → `start ability successfully.`，进程存活 |
+| 库加载 | 元件树显示 `Active / CMOS / Measurement / Miscellaneous` 分组，库加载正常 |
+| 示例入口 | `Help > Example circuits...` 弹出应用自身对话框，列出 `diode-rectifier/diode-rectifier.xsch` 与 `rc-lowpass/rc-lowpass.xsch`，**未回退网页** |
+
+`updateTime`：首次干净安装 `1796692163556`（09:09:25）；模拟器重启后复测安装 `1796693267294`（09:28 前后）。
+
+结论：**干净安装后库树与示例列表均正常**，D8 记录的「`hdc install -r` 覆盖安装保留旧 `QSettings`
+导致元件空框、示例回退网页」在干净安装下不复现。证据：
+`d15-01-clean-install-launch.png`、`d15-02-examples-listed.png`、`d15-03-rc-opened.png`。
+
+## 2. 属性修改可行性（修正 D13 的结论）
+
+D13 把 A3 / C2 归为「环境阻塞：属性值输入受模拟器输入法授权页阻断」。**本轮证明该阻塞可绕过**：
+
+- `uinput -K -t "2k"`（文本注入）**无效**，单元格内容不变；
+- 改用**逐键注入**后生效：`KEY_BACKSPACE`(14) ×2 清空 → `KEY_2`(3) → `KEY_K`(37) → `KEY_ENTER`(28) 提交。
+
+实测：属性对话框中 R1 的 `R` 值由 `1k` 改为 `2k`，确定后画布显示 `R1 2k`、标题出现 `*`（已修改）。
+证据：`d15-04-r1-2k-applied.png`。
+
+同法可用于文件对话框的文件名输入（见 §4）。**因此 A3 / C2 的阻塞应从「环境阻塞」改为「可执行」**，
+D13 记录与验收表相应条目需修订。
+
+## 3. A8 保存失败复测（缺陷仍存在）
+
+对包内只读样例执行 `File > Save`：
+
+1. 弹出 `Error / Cannot save document!`（`FormatXmlSchematic::save()` 的 `QFile::open` 失败）；
+2. **同时**出现第二个错误框：标题为文件路径
+   `/data/storage/el1/bundle/entry/resources/resfile/share/caneda/samples/rc-lowpass/rc-lowpass.xsch`，
+   正文为空，仅一个 `OK`。
+
+两个对话框**同时在屏**（重复框叠在首个之上），单张截图即可完整呈现 C-D4-01。
+证据：`d15-05-a8-both-dialogs.png`。
+
+> 取证过程说明：首次采集时两次截图哈希相同（第二次 `file recv` 未覆盖），一度被误当作两张独立证据；
+> 核对哈希后改为单张截图，并在本记录中写明两个对话框同屏，避免重复截图被当作独立证据。
+
+## 4. 未完成项与阻塞
+
+### 4.1 「另存到应用存储」对话框无法确认（阻塞 A1 / A3 / C2）
+
+对话框可正常打开，目录为应用存储（列表中可见 `simulations`），文件名预填 `rc-lowpass.xsch`；
+文件名框**可用逐键注入修改**（实测改为 `t.xsch`）。但**确认路径无法触发**：
+
+| 尝试 | 结果 |
+|---|---|
+| 点击 Save 按钮（(1665,1300)、(1700,1310)，经坐标网格校准） | 对话框无变化 |
+| 在文件名框聚焦后按 Enter | 对话框无变化 |
+| Tab 移焦至按钮行后按 Space | 对话框无变化 |
+| 按 ESC | **对话框关闭**（说明按键可达对话框） |
+| 键码注入文件名 | **生效**（字段变为 `t.xsch`） |
+
+即：对话框接受「取消（ESC）」与文本输入，但不接受「确认」。**本会话无法完成应用存储另存**，
+因此 A1（新建保存）、A3（覆盖保存）、C2（R1 改 2 kΩ 后另存重开）**本轮未能验证**。
+证据：`d15-09-saveas-dialog-blocked.png`。
+
+### 4.2 模拟器状态异常导致写入不可见（已定位并规避）
+
+本轮前半段出现「标题失去 `*`（保存被接受），但 `files/` 下无任何 `.xsch`，且应用自身的
+「从应用存储打开」列表为空」；同时仿真报成功但整个 `/data/app` 下找不到运行目录。
+对照测试显示：**同一模拟器状态下，D14 包（12-07 曾成功写入 `files/result.raw`）同样写不进去**，
+
+
+**运行目录与包体/轮次对照**（应组长要求逐个标明）：
+
+| 运行目录 | 包体 | 轮次与操作 | 应用日志中的写入路径 | 宿主侧是否可见 |
+|---|---|---|---|---|
+| `run-WAAtnQ` | D15 自建包 `60349798…`（源码 `c1f8217c`） | 本轮首次仿真：干净安装后打开包内 RC 样例（R1=1k）执行 `Tools > Simulate` | `/data/storage/el2/base/files/simulations/run-WAAtnQ/result.raw` | **不可见**（`find /data/app -maxdepth 12 -name run-WAAtnQ` 无结果） |
+| `run-okUrdt` | D15 自建包 `60349798…`（同上） | **重启模拟器后**的复测仿真（R1=1k），用于验证写入能力是否恢复 | 未单独截图；本轮未取回该目录下的 RAW | **仅目录可见**（`ls files/simulations` 返回 `run-okUrdt`）；**未验证其中 RAW 可读** |
+| `run-BqCElh` | D15 自建包 `60349798…`（同上） | 本轮补证轮次：系统另存后重开的 **R1=2k** 文档执行仿真 | `/data/storage/el2/base/files/simulations/run-BqCElh/result.raw`（`d15-08-simulation-log-raw-path.png`，719 点） | **不可见**（`ls files/simulations` 返回 `No such file or directory`） |
+
+结论（按组长口径保留）：**同一模拟器状态下两包均出现写入不可见**——D14 包 `C3F7C734…`（12-07 曾成功写入 `files/result.raw`）与 D15 自建包在同一模拟器状态下同样写不进去，
+**重启后仿真写入恢复过一次、随后复现不可见**；**根因待查**（本轮不下「非代码回归」或「已规避」的定论）。
+
+证据：`d15-07-simulation-completed.png`（R1=1k 仿真完成提示）、`d15-08-simulation-log-raw-path.png`（2k 文档日志中的 RAW 路径与 719 点）。
+
+### 4.3 B6 缺库符号未执行
+
+本包由 `build_caneda_hap.ps1` 构建，**不含 `testcases/`**，缺库负例 `missing-library.xsch`
+未随包；应用沙箱对 shell 只读，无法从宿主注入。因此 **B6 本轮未执行**。
+若需在候选包上复测，建议由组长在候选包中一并打包 `tests/files/corrupt/`（或由成员 C 提供变体包）。
+
+### 4.4 C6 未执行
+
+需配合成员 B 构造仿真失败并核对失败后的编辑、保存与恢复；本轮未安排。
+
+## 5. 本轮结论
+
+- **D1 干净安装回归：通过**（卸载彻底、安装成功、启动正常、库与示例加载正常）。
+- **属性修改可行**（逐键注入），D13 的「环境阻塞」结论需修订。
+- **A8 缺陷复现**：C-D4-01 仍在，两个错误框同屏。
+- **A1 / A3 / C2 未完成**：受「另存到应用存储」对话框确认路径不可触发阻塞，非代码结论。
+- **B6 / C6 未执行**：分别为负例未随包、需配合 B。
+- 本包为成员 C 自建，**不是组长候选 HAP**；三人同包回归待组长提供 HAP 后重做。
