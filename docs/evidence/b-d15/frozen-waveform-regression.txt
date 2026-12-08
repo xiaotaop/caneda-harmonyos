@@ -1,0 +1,33 @@
+2026-12-08: frozen source c1f8217c05e5e6fc35f7a9672a7cda219cdb7f1b.
+Ubuntu 22.04 x86_64, Qt 5.15.3, Qwt 6.1.4, libngspice 36.
+Both examples and their repeats ran in one Caneda process.
+rc-original.xsch run-Smhjha
+rc-invalid.xsch run-YpYNMf
+rc-edited.xsch run-lNcuLG
+diode-rectifier.xsch run-JTQvKk
+diode-rectifier.xsch run-vKrRWt
+rc-original.xsch run-NsQGkf
+Open Simulation loaded the successful RAW only
+
+rc-original: repeat and Qwt match all 719 samples; last t=0.007 s, v(out)=4.987600721 V.
+worst |diff| = 0.001263 V, 5/5 within tolerance
+Relative to D14 OHOS: different grids; compare by recorded checkpoints.
+
+diode-rectifier: repeat and Qwt match all 6008 samples; last t=0.06 s, v(out)=8.965691072 V.
+worst |diff| = 0.093940 V, 3/3 within tolerance
+Relative to D14 OHOS: different grids; compare by recorded checkpoints.
+40–60 ms (n=2001): min=8.888411335 V, max=9.249498781 V, p-p=0.361087446 V.
+
+Mid-run abort and recovery in the same schematic:
+run-VbGVku: 708 samples through 7 ms.
+run-hgBmVf: aborted, diagnostic preserved, no RAW, waveform action disabled.
+run-IdoDLE: 708 samples through 7 ms.
+run-YtMXcX: 708 samples through 7 ms.
+PASS: recovered and repeated traces match the first successful trace.
+
+C5 ripple sensitivity: macOS arm64 ngspice 47, D10 archived rectifier deck.
+.tran step and maxstep  10u:  2001 points in 40–60 ms; min=8.888411335 V; max=9.249498781 V; p-p=0.361087446 V.
+.tran step and maxstep   5u:  4001 points in 40–60 ms; min=8.888398093 V; max=9.249495916 V; p-p=0.361097823 V.
+.tran step and maxstep 2.5u:  8001 points in 40–60 ms; min=8.888395973 V; max=9.249495718 V; p-p=0.361099745 V.
+.tran step and maxstep   1u: 20001 points in 40–60 ms; min=8.888395352 V; max=9.249495624 V; p-p=0.361100272 V.
+Peak-to-peak spread=0.012826 mV.

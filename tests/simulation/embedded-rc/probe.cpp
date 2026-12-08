@@ -30,7 +30,7 @@ namespace
     }
 
     bool testRun(QTabWidget *tabs, const SimulationActions &actions, const QDir &root,
-                 const QString &name, const QByteArray &resistance, bool succeeds)
+                 const QString &name, const QByteArray &componentLine, bool succeeds)
     {
         if(!selectTab(tabs, name)) {
             return false;
@@ -86,7 +86,7 @@ namespace
                     return false;
                 }
                 const QByteArray deck = netlist.readAll();
-                if(!deck.contains("\nRR1 in out " + resistance) || !deck.endsWith(".end\n") ||
+                if(!deck.contains("\n" + componentLine) || !deck.endsWith(".end\n") ||
                    QFileInfo::exists(run.filePath("result.raw")) != succeeds) {
                     qWarning().noquote() << name << "unexpected exported deck or result" << entry;
                     return false;
@@ -142,10 +142,18 @@ namespace
                 }
             }
             if(!tabs || !actions.start || !actions.result || !actions.log || !actions.netlist ||
-               !testRun(tabs, actions, root, "rc-original.xsch", "1k", true) ||
-               !testRun(tabs, actions, root, "rc-invalid.xsch", "invalid", false) ||
-               !testRun(tabs, actions, root, "rc-edited.xsch", "2k", true) ||
-               !testRun(tabs, actions, root, "rc-original.xsch", "1k", true)) {
+               !testRun(tabs, actions, root, "rc-original.xsch", "RR1 in out 1k", true) ||
+               !testRun(tabs, actions, root, "rc-invalid.xsch", "RR1 in out invalid", false) ||
+               !testRun(tabs, actions, root, "rc-edited.xsch", "RR1 in out 2k", true)) {
+                return false;
+            }
+            const QString diode = QStringLiteral("diode-rectifier.xsch");
+            if(selectTab(tabs, diode) &&
+               (!testRun(tabs, actions, root, diode, "DD1 in out D", true) ||
+                !testRun(tabs, actions, root, diode, "DD1 in out D", true))) {
+                return false;
+            }
+            if(!testRun(tabs, actions, root, "rc-original.xsch", "RR1 in out 1k", true)) {
                 return false;
             }
             const int before = tabs->count();
