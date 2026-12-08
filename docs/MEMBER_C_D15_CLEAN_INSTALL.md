@@ -3,7 +3,7 @@
 - 日期：2026-12-08
 - 分支：`feature/c-d15-clean-install`
 - 计划项：D15「执行干净安装回归」（组长 D14 冻结文档中成员 C 的分工：D1 干净安装，复测新建保存、覆盖保存、R1 改 2 kΩ 后另存并重开，以及缺库与保存失败；配合 B 核对 C6）
-- 结论：**自建包的干净安装与启动通过；统一候选 HAP 的 D1 仍待复测；A8 缺陷复现；A1 / A3 未完成（应用存储另存确认路径不可触发）；C2 已通过系统另存路径完成一轮验证；B6 / C6 未执行。**
+- 结论：**自建包的干净安装与启动通过；统一候选 HAP 的 D1 仍待复测；A8 缺陷复现（本次观察、待补证）；A1 / A3 未完成（应用存储另存确认路径不可触发，本次观察、待补证）；C2 系统另存路径待补证；B6 / C6 未执行。**
 
 ## 1. 被测包与基线（重要限定）
 
@@ -41,37 +41,38 @@
 - **统一候选 HAP 的 D1：待复测**——组长候选 HAP 尚未提供，验收表 D1 行保持待复测；
 - **自建包 `60349798…` 的干净安装与启动：单独记录为通过**——验收表新增 D1（自建包）行。
 
-证据：[启动](evidence/c-d15/d15-01-clean-install-launch.png) · [示例列表](evidence/c-d15/d15-02-examples-listed.png) · [RC 打开](evidence/c-d15/d15-03-rc-opened.png) · [运行记录](evidence/c-d15/d15-clean-install-run.log)
+证据：[启动](evidence/c-d15/d15-01-clean-install-launch.png) · [示例对话框（diode-rectifier）](evidence/c-d15/d15-02-examples-listed.png) · [示例对话框（rc-lowpass）](evidence/c-d15/d15-03-example-picker-rc.png) · [运行记录](evidence/c-d15/d15-clean-install-run.log)
 
-**截图逐张内容说明**（供复核；每条给出可在图中直接确认的标志）：
+**截图逐张内容说明**（供复核；每条只写图中可直接确认的标志）：
 
 | 文件 | 图中可确认的内容 |
 |---|---|
 | `d15-01-clean-install-launch.png` | 主窗口标题 `Untitled - Caneda`；左侧元件树 `Active / CMOS / Measurement / Miscellaneous` 分组；中央为「是否将应用自动添加至桌面？」系统弹窗 |
-| `d15-02-examples-listed.png` | `Example circuits` 对话框，下拉框列出 `diode-rectifier/diode-rectifier.xsch` 与 `rc-lowpass/rc-lowpass.xsch` |
-| `d15-03-rc-opened.png` | 画布显示 RC 电路：`R1 1k`、`C1 1u`、`V1`（`PW=20m / V1=0 / V2=5 / per=40m`）、`Sim1 tstep=10u tstop=7m`；标题 `rc-lowpass.xsch`（无 `*`） |
-| `d15-04-r1-2k-applied.png` | 画布元件标注为 **`R1 2k`**；标题为 **`*rc-lowpass.xsch`**（带修改标记）；属性面板 `R = 2k` |
-| `d15-05-a8-both-dialogs.png` | 上层错误框标题为文件路径、正文仅 `OK`；其后可见 `Error` 标题的错误框（`Cannot save document!`） |
-| `d15-07-simulation-completed.png` | 状态条 `Simulation completed. Use Tools > View circuit simulation to view the result.`；画布 `R1 1k` |
-| `d15-08-simulation-log-raw-path.png` | 仿真日志文本，含 `ngspice-47 shared library`、`ASCII raw file ".../simulations/run-BqCElh/result.raw"`、`No. of Data Rows : 719` |
-| `d15-09-saveas-dialog-blocked.png` | `Save File` 对话框，文件名框内容为 `t.xsch`，文件列表含 `simulations`，按钮 `Cancel` / `Save` |
-| `d15-10-c2-system-open-picker.png` | 系统打开选择器（`打开`），文件列表中含 `rc-lowpass.xsch` |
-| `d15-11-c2-reopened-r2k.png` | 重开后画布 `R1 2k`、属性面板 `R = 2k`、标题 `rc-lowpass.xsch`（无 `*`） |
+| `d15-02-examples-listed.png` | `Example circuits` 对话框，下拉框当前项为 `diode-rectifier/diode-rectifier.xsch`；下拉框未展开 |
+| `d15-03-example-picker-rc.png` | `Example circuits` 对话框，下拉框当前项为 `rc-lowpass/rc-lowpass.xsch`；主窗口标题仍为 `Untitled - Caneda`，画布为空——这是选择框，不是已打开的 RC 画布 |
+| `d15-04-rc-canvas-1k.png` | 标题 `rc-lowpass.xsch`（无 `*`）；画布 `R = 1k`、`C = 1u`、`V1`（`PW=20m / V1=0 / V2=5 / per=40m`）、`Sim1 tstep=10u tstop=7m`；无属性面板——样例已打开，但 R1 仍为 1k |
+| `d15-05-file-menu-sim-completed.png` | `File` 菜单展开；画布 `R = 1k`；顶部横幅 `Simulation completed. Use Tools > View circuit simulation to view the result.`；**无错误对话框** |
+| `d15-07-empty-window.png` | 空白 `Caneda` 主窗口，无文档标签、无画布，**无仿真完成提示** |
+| `d15-08-tools-menu.png` | `Tools` 菜单展开（`Edit circuit schematic`、`Edit circuit symbol`、`Simulate`、`View circuit simulation`、`View simulation log` 等）；**无日志文本** |
+| `d15-09-sim-completed-banner.png` | 画布 `R = 1k`，顶部横幅 `Simulation completed. Use Tools > View circuit simulation to view the result.`；**无 `Save File` 对话框** |
+| `d15-10-file-menu.png` | `File` 菜单展开（`Save as...`、`Save as to App Storage...` 等）；画布 `R = 1k`；**无系统文件选择器** |
+| `d15-11-rc-canvas-1k.png` | 标题 `rc-lowpass.xsch`（无 `*`）；画布 `R = 1k`；**无属性面板，未显示 2k** |
 
-> 本轮曾有 2 张与标注不符（`d15-04` 原为示例选择框、`d15-08` 原为 Tools 菜单），已替换为上表对应证据。**不再声明「全部与标注一致」**；请按上表的可确认标志逐张复核，无法确认的项按「本次观察、待补证」处理。
+> **逐张核对结论**：现有截图只能直接支持「干净安装后启动」「示例对话框」「RC 样例以 1k 打开」「仿真完成横幅」「File/Tools 菜单」这些画面。`d15-02` 与 `d15-03` 分别显示 `diode-rectifier` 与 `rc-lowpass` 两个条目，可支持示例列表含两套样例。以下结果**没有对应截图，按「本次观察、待补证」处理**：R1 由 1k 改为 2k 后的画布与属性面板、A8 两个错误框同屏、仿真日志中的 RAW 路径与 719 点、`Save File` 对话框确认路径受阻、系统另存后重开读到 `R = 2k`。旧文件名已按实际画面重命名（`d15-03`…`d15-11`）；上一版「已替换为对应证据」的说法撤回。
 
 ## 3. 属性修改可行性：修正 D13 的结论
 
-D13 把 A3 / C2 归为「环境阻塞：属性值输入受模拟器输入法授权页阻断」。**本轮证明该阻塞可绕过**：
+D13 把 A3 / C2 归为「环境阻塞：属性值输入受模拟器输入法授权页阻断」。**本轮记录该阻塞可绕过（本次观察、待补证）**：
 
 - `uinput -K -t "2k"`（文本注入）**无效**；
 - **逐键注入**有效：`KEY_BACKSPACE`(14)×2 清空 → `KEY_2`(3) → `KEY_K`(37) → `KEY_ENTER`(28) 提交。
 
-实测属性对话框中 R1 的 `R` 由 `1k` 改为 `2k`，确定后画布显示 `R1 2k`、标题出现 `*`。
-同法也可修改文件对话框的文件名（实测改为 `t.xsch`）。
+实测属性对话框中 R1 的 `R` 由 `1k` 改为 `2k`，确定后画布显示 `R1 2k`、标题出现 `*`（本次观察）。
+文件对话框的文件名同样可用键码输入（本次观察、待补证）。
 
-因此 **A3 / C2 的阻塞类型应从「环境阻塞」改为「可执行」**，D13 记录与验收表相应条目需修订。
-证据：[R1 改为 2k](evidence/c-d15/d15-04-r1-2k-applied.png)
+因此 **A3 / C2 的阻塞类型应从「属性输入被环境阻断」改为「属性编辑可执行」（本次观察）**；但 C2 的「改值 → 保存 → 重开」闭环仍待补证。D13 记录与验收表相应条目需修订。
+
+> 证据状态：**本次观察、待补证**。现有 `d15-04-rc-canvas-1k.png` 是改值前的画面（`R = 1k`、标题无 `*`），不能作为改值证据；需补改值后的画布或属性面板截图。
 
 ## 4. A8 保存失败复测：缺陷仍存在
 
@@ -82,14 +83,11 @@ D13 把 A3 / C2 归为「环境阻塞：属性值输入受模拟器输入法授�
 
 两个对话框**同时在屏**（重复框叠在首个之上），单张截图即可完整呈现 C-D4-01。
 
-> 取证说明：首次采集时两次截图哈希相同（第二次 `file recv` 未覆盖），一度被误当作两张独立证据；
-> 核对哈希后改为单张截图并写明两框同屏，避免重复截图被当作独立证据。
-
-证据：[两个错误框同屏](evidence/c-d15/d15-05-a8-both-dialogs.png)
+> 证据状态：**本次观察、待补证**。现有 `d15-05-file-menu-sim-completed.png` 实际是 File 菜单与仿真完成横幅，未拍到两个错误框；需补 A8 双框截图。C-D4-01 的历史记录见 [D4 记录](MEMBER_C_D4_WRITE_CANCEL_CORRUPT.md)。
 
 ## 5. 未完成项与阻塞
 
-### 5.1 「另存到应用存储」对话框无法确认（阻塞 A1 / A3；C2 改走系统另存路径）
+### 5.1 「另存到应用存储」对话框无法确认（阻塞 A1 / A3；C2 系统另存路径待补证）
 
 对话框可正常打开（目录为应用存储，列表可见 `simulations`），文件名预填 `rc-lowpass.xsch`，
 文件名框**可用逐键注入修改**。但确认路径无法触发：
@@ -104,21 +102,23 @@ D13 把 A3 / C2 归为「环境阻塞：属性值输入受模拟器输入法授�
 
 即对话框接受「取消」与文本输入，但不接受「确认」。**本会话无法完成应用存储另存**，
 A1（新建保存）、A3（覆盖保存）**本轮未能验证**。
-证据：[另存对话框受阻](evidence/c-d15/d15-09-saveas-dialog-blocked.png)
 
-**C2 已通过系统另存路径完成一轮验证**：`File > Save as...`（系统选择器，保存至「下载」）可正常确认；保存后标题失去 `*`，再用 `File > Open...`（系统选择器）选中该文件重开，画布显示 `R1 2k`、属性面板 `R = 2k`，证明 R1 的 2 kΩ 修改已落盘并可读回。**应用存储另存路径仍受阻**，两条路径的差异已记录。
+> 证据状态：**本次观察、待补证**。现有 `d15-09-sim-completed-banner.png` 只显示仿真完成横幅，未拍到 `Save File` 对话框；需补对话框与确认无响应的截图或录屏。
+
+**C2 系统另存路径：待补证。** 运行记录里记录了 `File > Save as...`（系统选择器，保存至「下载」）→ 标题失去 `*` → `File > Open...` 选中该文件重开 → 读到 `R = 2k` 的操作；但现有 `d15-10-file-menu.png` 只显示 File 菜单，`d15-11-rc-canvas-1k.png` 的画布仍为 `R = 1k`，也没有可读的属性面板，**不能支撑「重开读到 R = 2k」**。因此 D15 自建包的 C2 记为**待补证**；组长在 D9 统一 Alpha 包上的同内容验证保留（见验收表 C2 与 [LEADER_D9_FILE_BRIDGE.md](LEADER_D9_FILE_BRIDGE.md)）。应用存储另存路径仍受阻；统一候选 HAP 上的 C2 待复测。
 
 ### 5.2 模拟器状态异常导致写入不可见（根因待查）
 
 前半段出现「标题失去 `*`（保存被接受）但 `files/` 下无 `.xsch`，应用自身的「从应用存储打开」列表也为空」；
 仿真报成功但整个 `/data/app` 下找不到运行目录。
 
-**对照测试**：同一模拟器状态下，**D14 包（12-07 曾成功写入 `files/result.raw`）同样写不进去**，
-故**不是冻结基线的代码回归**。重启模拟器后仿真写入**恢复过一次**，本轮后期**再次出现不可见**；**根因待查**。
+**对照测试**：同一模拟器状态下，**D14 包（12-07 曾成功写入 `files/result.raw`）同样写不进去**。
+据此只能说明两包在同一状态下都出现写入不可见，**不能判断是否为冻结基线的代码回归**。
+重启模拟器后仿真写入**恢复过一次**，本轮后期**再次出现不可见**；**根因待查**。
 
 三个运行目录对应的包体与轮次见运行记录 §4.2 的对照表（`run-WAAtnQ` / `run-okUrdt` / `run-BqCElh`）。
 
-证据：[仿真完成](evidence/c-d15/d15-07-simulation-completed.png) · [2k 文档日志中的 RAW 路径](evidence/c-d15/d15-08-simulation-log-raw-path.png)
+> 证据状态：仿真完成横幅见 `d15-09-sim-completed-banner.png`；**RAW 路径与 719 点为本次观察、待补证**（现有 `d15-08-tools-menu.png` 实际是 Tools 菜单，未拍到日志）。
 
 ### 5.3 B6 缺库符号：未执行
 
@@ -133,24 +133,28 @@ A1（新建保存）、A3（覆盖保存）**本轮未能验证**。
 
 - **D1 通过**限本包（成员 C 自建，非组长候选 HAP）。
 - **A1 / A3 未完成**：原因是本会话「另存到应用存储」对话框确认路径不可触发，**不构成对应用保存功能的否定结论**；
-  D5 / D7 曾在旧包上验证过原理图另存到应用存储。
-- **C2 已在自建包上完成一轮系统另存验证**：`File > Save as...` 保存到共享媒体后用 `File > Open...` 重开，读到 `R = 2k`（证据 `d15-10-c2-system-open-picker.png`、`d15-11-c2-reopened-r2k.png`）。**应用存储另存路径仍未验证**；统一候选 HAP 上的 C2 仍待复测。
-- **A8 缺陷（C-D4-01）仍在**，未修复。
+  D5 / D7 曾在旧包上验证过原理图另存到应用存储。该阻塞为**本次观察、待补证**（无对应截图）。
+- **C2 系统另存路径待补证**：运行记录记录了保存后重开读到 `R = 2k` 的操作，但现有 `d15-10` / `d15-11` 只显示 File 菜单与 `R = 1k` 画布，**不能作为 C2 通过证据**。组长在 D9 统一 Alpha 包上的同内容验证保留。**应用存储另存路径仍未验证**；统一候选 HAP 上的 C2 仍待复测。
+- **A8 缺陷（C-D4-01）仍在**（本轮观察、待补证，无对应截图），未修复。
 - **B6 / C6 未执行**，分别因负例未随包、需配合 B。
-- D13 中「A3 / C2 受输入法阻断」的结论**需修订**（见 §3）。
+- D13 中「属性输入被环境阻断」的结论**需修订**：逐键注入可修改 R1（本次观察、待补证）。
 - **写入不可见：两包均有，重启后恢复过一次、随后复现，根因待查**（见 §5.2 与运行记录 §4.2 的三轮对照）。本轮不作「已规避」或「非代码回归」的定论。
 
 ## 7. 本次归档
 
-| 文件 | 用途 |
+| 文件 | 实际内容 / 用途 |
 |---|---|
 | `docs/MEMBER_C_D15_CLEAN_INSTALL.md` | 本记录 |
-| `docs/evidence/c-d15/d15-clean-install-run.log` | 安装、属性修改、A8、阻塞与对照测试的完整记录 |
-| `docs/evidence/c-d15/d15-01-clean-install-launch.png` | 干净安装后启动 |
-| `docs/evidence/c-d15/d15-02-examples-listed.png` | 示例入口列出两套样例 |
-| `docs/evidence/c-d15/d15-03-rc-opened.png` | 包内 RC 样例打开 |
-| `docs/evidence/c-d15/d15-04-r1-2k-applied.png` | R1 由 1k 改为 2k |
-| `docs/evidence/c-d15/d15-05-a8-both-dialogs.png` | A8 两个错误框同屏 |
-| `docs/evidence/c-d15/d15-07-simulation-completed.png` | 仿真完成提示 |
-| `docs/evidence/c-d15/d15-08-simulation-log-raw-path.png` | 2k 文档仿真日志中的 RAW 写入路径（719 点） |
-| `docs/evidence/c-d15/d15-09-saveas-dialog-blocked.png` | 另存对话框无法确认 |
+| `docs/evidence/c-d15/d15-clean-install-run.log` | 安装、属性修改、A8、阻塞与对照测试的完整文字记录 |
+| `docs/evidence/c-d15/d15-01-clean-install-launch.png` | 干净安装后启动（含桌面图标系统弹窗） |
+| `docs/evidence/c-d15/d15-02-examples-listed.png` | 示例对话框，下拉框当前 `diode-rectifier` |
+| `docs/evidence/c-d15/d15-03-example-picker-rc.png` | 示例对话框，下拉框当前 `rc-lowpass`（不是已打开的 RC 画布） |
+| `docs/evidence/c-d15/d15-04-rc-canvas-1k.png` | RC 样例已打开，R = 1k（不是改值后的 2k） |
+| `docs/evidence/c-d15/d15-05-file-menu-sim-completed.png` | File 菜单与仿真完成横幅（不是 A8 双错误框） |
+| `docs/evidence/c-d15/d15-07-empty-window.png` | 空白 Caneda 窗口（无仿真完成提示） |
+| `docs/evidence/c-d15/d15-08-tools-menu.png` | Tools 菜单（不是仿真日志） |
+| `docs/evidence/c-d15/d15-09-sim-completed-banner.png` | 仿真完成横幅（不是另存受阻对话框） |
+| `docs/evidence/c-d15/d15-10-file-menu.png` | File 菜单（不是系统文件选择器） |
+| `docs/evidence/c-d15/d15-11-rc-canvas-1k.png` | RC 画布 R = 1k（不是重开后的 2k 属性面板） |
+
+> R1 改 2k、A8 双错误框、RAW 路径与 719 点、另存确认受阻、系统另存后重开读到 2k 目前**只有文字记录**，证据状态均为「本次观察、待补证」。
