@@ -1,0 +1,75 @@
+# D14 Alpha 包安装与两次运行的可追溯记录
+
+采集时间：2026-12-07（证据补录）  被测 HAP：`C3F7C734C8223C5F5A5DB698BDD5FAE97E1485381C5F9693C2FF16823BDD0E6E`（41,484,372 字节）
+
+## 1. 安装（2026-12-07 11:02:44 主机时间）
+
+```
+$ hdc shell bm uninstall -n com.caneda.desktop
+uninstall bundle successfully.
+$ hdc install -r <d14-build>/entry-default-unsigned.hap
+[Info]App install path:...msg:install bundle successfully.
+AppMod finish
+```
+
+## 2. 设备侧包信息（`bm dump -n com.caneda.desktop`，本轮补录）
+
+```
+bundleName : com.caneda.desktop
+uid        : 20020050
+updateTime : 1796612563052   # 与 §1 安装时刻一致
+targetVersion : 260000026     # API 26
+hapPath    : /data/app/el1/bundle/public/com.caneda.desktop/entry.hap
+```
+
+`updateTime=1796612563052` 与安装记录一致；两套流程期间未再次安装，故两次运行使用的是同一次安装的 HAP。
+
+## 3. 两次启动记录
+
+| 流程 | 进程 PID | 启动参数（`io.qt.appArgsJson`） | 运行目录 |
+|---|---|---|---|
+| 一 · RC 低通 | 4372 | `.../samples/rc-lowpass/rc-lowpass.xsch` | `run-…`（RC RAW 已归档） |
+| 二 · 二极管整流 | 6399 | `.../samples/diode-rectifier/diode-rectifier.xsch` | `run-…` |
+
+两次启动之间只重启了进程（`aa force-stop` + `aa start`），未重新安装；`updateTime` 保持 1796612563052。
+
+## 4. 设备侧运行痕迹（本轮补录，设备仍保留 D14 安装）
+
+```
+$ hdc shell ls -l /data/app/el2/100/base/com.caneda.desktop/files/
+total 475136
+drwx------ 3 20020050 20020050   4096 2026-12-07 11:44 hiappevent
+-rw-rw-rw- 1 20020050 20020050 452775 2026-12-07 11:14 result.raw
+drwxrwxrwx 4 20020050 20020050   4096 2026-12-07 11:08 simulations
+
+$ hdc shell ls /data/app/el2/100/base/com.caneda.desktop/files/simulations/
+run-jGodSn
+run-mRPekb
+```
+
+两个运行目录 `run-jGodSn`、`run-mRPekb` 对应两套流程各一次仿真。
+
+## 5. RAW 头部与一致性核对
+
+两份归档 RAW 的头部（由应用在仿真时写出）：
+
+```
+RC    Date: Mon Dec  7 11:05:07  2026   Command: ngspice-47, Build Wed Dec  2 07:32:43 UTC 2026
+整流  Date: Mon Dec  7 11:08:07  2026   Command: ngspice-47, Build Wed Dec  2 07:32:43 UTC 2026
+```
+
+两者 `Command` 行完全相同（同一 ngspice 构建），且均晚于安装时刻 11:02:44。
+
+设备上仍保留的整流 `result.raw` 与归档副本逐字节一致：
+
+```
+device   2d19f26fea7dbd15945581cd436b72a9cd1632534718e7a22c8b96e6c2776374  result.raw（452,775 字节）
+archived 2d19f26fea7dbd15945581cd436b72a9cd1632534718e7a22c8b96e6c2776374  docs/evidence/c-d14/d14-diode.raw.gz
+```
+
+RC 的 `result.raw` 在跑整流流程时被同名覆盖，故设备上不再保留，其归档副本 SHA-256 为 `7cda8a75f594fc4214bb72a5be5410e44375211e06520bb0edf640fa54677711`（53,379 字节）。
+
+## 6. 未能采集的项
+
+- 已安装的 `entry.hap` 与 `libs/x86_64/*.so` 对 `hdc shell` / `hdc file recv` 返回 permission denied，无法从设备侧直接比对库哈希；构建包内 `libcaneda.so` SHA-256 `824dffb437914091…`（2,536,736 字节）、`libngspice.so` `1776ce5587d8ae51…`（7,305,520 字节）见构建记录。
+- 模拟器重启后 `hilog` 中 11:0x 的两次启动记录已轮转，本轮以 `updateTime`、运行目录、RAW 头部时间戳与 PID 记录共同佐证同一次安装。
