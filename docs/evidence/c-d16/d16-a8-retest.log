@@ -1,0 +1,79 @@
+# D16 A8 / C-D4-01 修复复测记录（2026-12-09）
+
+- 设备：DevEco Studio 模拟器 `127.0.0.1:15557`，HarmonyOS 7.0.0.107(SP8DEVC00E47R1P3) / API 26 / x86_64 / 2in1
+- 源码：`fix/c-d16-file-blockers` 分支（修复提交 `37b4ed32`）
+- HAP：`entry-default-unsigned.hap`，41,484,548 字节，SHA-256 `3A2F84BC42ACE489DE891083746448D7DEAC5C853B8B48DCB4FE3DD85E49C2E7`
+- 构建：`platform/harmonyos/build_caneda_hap.ps1`，模板 + Qt for HarmonyOS x86_64 + Qwt + ngspice stage
+- 安装：`hdc -t 127.0.0.1:15557 install -r <hap>` → `install bundle successfully.`
+- 启动：`aa start -a QAbility -b com.caneda.desktop --ps io.qt.appArgsJson '[\"/data/storage/el1/bundle/entry/resources/resfile/share/caneda/samples/rc-lowpass/rc-lowpass.xsch\"]'`
+  - 注意：经 `hdc shell` 传递时 JSON 内的双引号需写成 `\"`，否则报 `Want parameter 'io.qt.appArgsJson' is invalid`。
+
+## 1. 复现只读保存失败
+
+打开包内 RC 样例后，点击工具栏保存图标（物理坐标 `(144, 122)`），未先修改文档。
+
+结果（`d16-02-save-failure-single-dialog.jpeg`）：
+
+- 只出现 **1 个**错误对话框；
+- 标题为完整文件路径
+  `/data/storage/el1/bundle/entry/resources/resfile/share/caneda/samples/rc-lowpass/rc-lowpass.xsch : File save error`；
+- 正文为可读的 `Cannot save document: Permission denied`；
+- 没有 D15/D11 记录的第二个「标题为文件路径、正文为空」的重复错误框。
+
+## 2. 关闭首个提示后检查是否重复
+
+通过 `uitest dumpLayout -i` 取得对话框关闭按钮 bounds `[1959,900][2012,953]`，用
+`uitest uiInput click 1985 926` 关闭。
+
+结果（`d16-03-after-dismiss-no-duplicate.jpeg`）：
+
+- 对话框关闭后直接回到主窗口；
+- **没有再次弹出空正文错误框**；
+- 文档仍打开，标题仍为 `rc-lowpass.xsch`。
+
+## 3. 失败后继续编辑
+
+用 `uitest uiInput drag 913 624 1010 624` 拖动 R1。
+
+结果（`d16-04-edit-after-failure.jpeg`）：
+
+- R1 被移动；
+- 标题变为 `rc-lowpass.xsch*`，文档进入已修改状态；
+- 应用未重启、未崩溃，证明保存失败后编辑可继续。
+
+## 4. 失败后另存
+
+通过 `File > Save as to App Storage...` 打开系统保存对话框（`d16-05-saveas-dialog.jpeg`），
+保留默认文件名 `.xsch`，点击「保存」；目标已存在时在覆盖确认框中点击「替换」。
+
+结果（`d16-06-saveas-completed.jpeg`）：
+
+- 保存完成，对话框关闭；
+- 标题与标签页变为 `.xsch`，**标题失去 `*`**；
+- 证明保存失败后另存可继续。
+
+> 说明：本次只验证「另存动作可继续」，未评价默认文件名 `.xsch` 的命名体验；自定义文件名仍受模拟器输入法授权页限制。
+
+## 5. 结论
+
+D14 冻结文档对 C-D4-01 的修复验收要求是「只弹一次可读错误提示，编辑和另存可继续」：
+
+| 判据 | 结果 | 证据 |
+|---|---|---|
+| 只弹一次可读提示 | **通过** | `d16-02-save-failure-single-dialog.jpeg` |
+| 关闭后无重复空框 | **通过** | `d16-03-after-dismiss-no-duplicate.jpeg` |
+| 失败后可继续编辑 | **通过**（R1 移动，标题出现 `*`） | `d16-04-edit-after-failure.jpeg` |
+| 失败后可另存 | **通过**（另存后标题失去 `*`） | `d16-05` / `d16-06` |
+
+C-D4-01 判定为**已修复并通过设备复测**。A8 的「写入/关闭失败分支」（磁盘满、目标被替换）仍未构造，A8 行整体保留**部分通过**。
+
+## 6. 证据
+
+| 文件 | 内容 |
+|---|---|
+| `d16-01-rc-opened.jpeg` | 安装后打开包内 RC 样例，R1=1k |
+| `d16-02-save-failure-single-dialog.jpeg` | 只读路径保存失败：单个可读错误框 |
+| `d16-03-after-dismiss-no-duplicate.jpeg` | 关闭首个提示后无重复空框 |
+| `d16-04-edit-after-failure.jpeg` | 失败后拖动 R1，标题出现 `*` |
+| `d16-05-saveas-dialog.jpeg` | 失败后打开另存对话框 |
+| `d16-06-saveas-completed.jpeg` | 另存完成，标题 `.xsch` 无 `*` |

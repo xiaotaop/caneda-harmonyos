@@ -294,13 +294,14 @@ D16 计划项「修复文件阻断问题并提交材料初稿」。完整记录�
 
 ### 已完成
 
-- **C-D4-01（A8）修复已提交**：`FormatXmlSchematic::save()` / `FormatXmlSymbol::save()` 不再在格式层弹 `QMessageBox`，失败时回填 `QFile::errorString()`，经 `IDocument::save(QString *errorMessage)` 交给调用方；失败路径只弹一次可读提示。另把 `saveAsTo()` 的 `selectedFiles().first()` 改为 `.value(0)`，避免空选择越界。
+- **C-D4-01（A8）修复并完成设备复测**：`FormatXmlSchematic::save()` / `FormatXmlSymbol::save()` 不再在格式层弹 `QMessageBox`，失败时回填 `QFile::errorString()`，经 `IDocument::save(QString *errorMessage)` 交给调用方；失败路径只弹一次可读提示。另把 `saveAsTo()` 的 `selectedFiles().first()` 改为 `.value(0)`，避免空选择越界。2026-12-09 在模拟器 `127.0.0.1:15557` 上用 D16 HAP `3A2F84BC…` 复测：单个可读错误框、关闭后无重复、失败后可编辑、可另存。
 - **材料初稿提交复核**：`docs/STORE_LISTING_DRAFT.md` 与 `docs/OPEN_SOURCE_NOTICES.md` 作为 D16 初稿随 PR 提交组长复核，内容未做未经确认的改动。
-- **验收表同步**：A8 行追加 D16 修复说明；缺陷表 C-D4-01 状态改为「修复已提交，待复测」。
+- **验收表同步**：A8 行追加 D16 设备复测结果与证据；缺陷表 C-D4-01 状态改为「已修复（D16 设备复测通过）」。
 
 ### 结论边界
 
-- **A8 仍为部分通过**：代码修复已提交，但「只弹一次、编辑与另存可继续」需在最终候选包复测，本轮不改状态为通过。
+- **C-D4-01 已修复并通过设备复测**：D14 冻结的四项判据（单次可读提示、无重复、可编辑、可另存）均满足，证据见 `docs/evidence/c-d16/d16-a8-retest.log`。
+- **A8 仍为部分通过**：重复弹框已解决，但「写入/关闭失败分支」（磁盘满、目标被替换）仍未构造。
 - **C-D4-02 未修复**：缺库符号仅写日志，属另一项缺陷，不在 D16 文件阻断范围。
 - **A1 / A3 / C2**：仍受应用存储另存确认路径与证据缺口影响，本轮未改代码。
-- **验证**：桌面 `desktop-and-stage` CI 通过（1m26s，run 48216939625）；本会话无模拟器 target，未做设备侧复测。
+- **验证**：桌面 `desktop-and-stage` CI 通过（run 48216939625）；设备复测在 `127.0.0.1:15557`（HarmonyOS 7.0.0.107 / API 26 / x86_64 / 2in1）完成，HAP SHA-256 `3A2F84BC42ACE489DE891083746448D7DEAC5C853B8B48DCB4FE3DD85E49C2E7`。
