@@ -49,7 +49,7 @@ D14 冻结文档对 C-D4-01 的验收要求是「只弹一次可读错误提示�
 | 单文件只弹一次提示 | `MainWindow::save()` 调用方弹一次，格式层不弹 | **通过**：只出现 1 个错误框（`d16-02`） |
 | 单文件提示可读 | 正文回填 `QFile::errorString()` | **通过**：正文 `Cannot save document: Permission denied`（`d16-02`） |
 | 关闭后无重复 | 格式层不再弹第二个框 | **通过**：关闭后无空正文重复框（`d16-03`） |
-| 编辑可继续 | 失败时不清撤销栈、不改文档修改标记 | **通过**：拖动 R1，标题出现 `*`（`d16-04`） |
+| 编辑可继续 | 失败时不清撤销栈、不改文档修改标记 | **通过**：关闭提示后拖动 R1，标题出现 `*`（`d16-03`） |
 | 可另存 | 失败后文档状态保留，可再走 `File > Save as to App Storage...` | **通过（同一轮）**：应用自身 Qt `Save File` 对话框（bundle `com.caneda.desktop`）保存，标题失去 `*`；文件 3,574 字节，SHA-256 `f9c4f36c…`（`d16-07`/`d16-08`/`d16-09`） |
 | 批量保存提示 | `SaveDocumentsDialog` 汇总提示仍为 `Could not save some files`；格式层额外弹框已移除 | **未单独复测**；不纳入本次「具体系统错误」结论 |
 
@@ -95,6 +95,6 @@ D14 冻结文档对 C-D4-01 的验收要求是「只弹一次可读错误提示�
 | `docs/STORE_LISTING_DRAFT.md` | 商店文案初稿 |
 | `docs/OPEN_SOURCE_NOTICES.md` | 开源清单初稿 |
 | `docs/evidence/c-d16/d16-a8-retest.log` | A8 / C-D4-01 设备复测命令与结果 |
-| `docs/evidence/c-d16/d16-01` … `d16-04` | RC 打开、单个错误框、无重复、失败后编辑 |
+| `docs/evidence/c-d16/d16-01` … `d16-03` | RC 打开、单个错误框、关闭后无重复并显示编辑 `*` |
 | `docs/evidence/c-d16/d16-07` / `d16-08` | 应用存储 `Save File` 对话框与另存完成 |
 | `docs/evidence/c-d16/d16-09-appstorage-file-check.log` | 同一轮文件落盘核验（3574 字节，SHA-256 `f9c4f36c…`） |
