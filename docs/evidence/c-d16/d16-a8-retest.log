@@ -10,7 +10,7 @@
 
 ## 1. 复现只读保存失败
 
-打开包内 RC 样例后，点击工具栏保存图标（物理坐标 `(144, 122)`），未先修改文档。
+打开包内 RC 样例后，执行 `File > Save`，未先修改文档。
 
 结果（`d16-02-save-failure-single-dialog.jpeg`）：
 
@@ -29,32 +29,33 @@
 
 - 对话框关闭后直接回到主窗口；
 - **没有再次弹出空正文错误框**；
-- 文档仍打开，标题仍为 `rc-lowpass.xsch`。
+- 随后在同一轮内拖动 R1，标题出现 `*`；该截图同时记录「关闭后无重复」和「编辑已生效」。
+- 应用未重启、未崩溃。
 
 ## 3. 失败后继续编辑
 
-用 `uitest uiInput drag 913 624 1010 624` 拖动 R1。
+在同一会话内用 `uitest uiInput drag 1010 624 1050 624` 再次拖动 R1。
 
 结果（`d16-04-edit-after-failure.jpeg`）：
 
 - R1 被移动；
-- 标题变为 `rc-lowpass.xsch*`，文档进入已修改状态；
+- 标题保持 `rc-lowpass.xsch*`，文档处于已修改状态；
 - 应用未重启、未崩溃，证明保存失败后编辑可继续。
 
-## 4. 失败后另存
+## 4. 失败后另存（与失败、编辑同一轮）
 
-通过 `File > Save as to App Storage...` 打开**应用自身的 Qt `Save File` 对话框**（`d16-07-appstorage-save-dialog.jpeg`；`uitest dumpLayout` 显示该窗口 bundle 为 `com.caneda.desktop`，标题 `Save File`，不是系统选择器），目录为 `files`，文件名为 `rc-lowpass.xsch`，点击 Save。
+保持上一节同一会话，通过 `File > Save as to App Storage...` 打开**应用自身的 Qt `Save File` 对话框**（`d16-07-appstorage-save-dialog.jpeg`；截图标题栏仍为 `rc-lowpass.xsch*`；`uitest dumpLayout` 显示该窗口 bundle 为 `com.caneda.desktop`，标题 `Save File`，不是系统选择器），目录为 `files`，文件名为 `rc-lowpass.xsch`，点击 Save 并在覆盖确认框选 Yes。
 
 结果（`d16-08-appstorage-save-completed.jpeg`）：
 
 - 对话框关闭，标题与标签页为 `rc-lowpass.xsch`，**标题失去 `*`**；
 - 文件核验（`d16-09-appstorage-file-check.log`）：
   - 路径 `/data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch`；
-  - 大小 3,575 字节；
-  - SHA-256 `c1f46aebd0f8168d2f87a1f44e309d0b994973654ec3ae7a93f35a8d52afeaaf`（与 D7 另存副本一致）。
-- 证明保存失败后应用存储另存可继续，且文件实际写入。
+  - 大小 3,574 字节，修改时间 2026-12-09 15:41；
+  - SHA-256 `f9c4f36c5bac66f749644c207cf795152ede489c316bf30e8b7450860e29c190`。
+- 该哈希与上一轮未编辑另存副本 `c1f46aeb…` 不同，说明本轮编辑已随另存落盘。
 
-> 说明：本次只验证「另存动作可继续」与文件落盘，未评价默认文件名的命名体验；自定义文件名仍受模拟器输入法授权页限制。
+> 说明：本轮从打开样例、保存失败、关闭提示、编辑 R1 到应用存储另存均在同一会话完成；未评价默认文件名的命名体验，自定义文件名仍受模拟器输入法授权页限制。
 
 ## 5. 结论
 
@@ -69,7 +70,7 @@ D14 冻结文档对 C-D4-01 的修复验收要求是「只弹一次可读错误�
 
 C-D4-01 判定为**已修复并通过设备复测**。A8 的「写入/关闭失败分支」（磁盘满、目标被替换）仍未构造，A8 行整体保留**部分通过**。
 
-> 批量保存路径（`SaveDocumentsDialog`）仍调用 `document->save()` 且不传 `errorMessage`，失败时循环后显示通用 `Could not save some files`；本次未单独触发，不纳入「具体系统错误」结论。
+> 批量保存路径（`SaveDocumentsDialog`）的汇总提示仍为 `Could not save some files`；本次格式层改动移除了原先文件打开失败时的额外弹框，但汇总提示本身未改。本次未单独触发批量保存，不纳入「具体系统错误」结论。
 
 ## 6. 证据
 
@@ -81,4 +82,4 @@ C-D4-01 判定为**已修复并通过设备复测**。A8 的「写入/关闭失�
 | `d16-04-edit-after-failure.jpeg` | 失败后拖动 R1，标题出现 `*` |
 | `d16-07-appstorage-save-dialog.jpeg` | 应用存储入口：Qt `Save File` 对话框（bundle `com.caneda.desktop`） |
 | `d16-08-appstorage-save-completed.jpeg` | 另存完成，标题 `rc-lowpass.xsch` 无 `*` |
-| `d16-09-appstorage-file-check.log` | 文件落盘核验：3575 字节，SHA-256 `c1f46aeb…` |
+| `d16-09-appstorage-file-check.log` | 同一轮文件落盘核验：3574 字节，SHA-256 `f9c4f36c…` |

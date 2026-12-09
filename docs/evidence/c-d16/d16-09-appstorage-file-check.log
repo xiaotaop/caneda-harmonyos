@@ -1,12 +1,18 @@
-# 2026-12-09 D16 应用存储另存文件核验
+# 2026-12-09 D16 应用存储另存文件核验（与失败、编辑同一轮）
 # 设备：127.0.0.1:15557
-# 操作：File > Save as to App Storage...（Qt Save File 对话框，bundle com.caneda.desktop）
-#      目录 files，文件名 rc-lowpass.xsch，点击 Save
+# 同一会话流程：
+#   1) 打开包内 rc-lowpass.xsch
+#   2) File > Save 触发只读保存失败，关闭单个错误框
+#   3) 拖动 R1，标题出现 *
+#   4) File > Save as to App Storage...（Qt Save File 对话框，bundle com.caneda.desktop）
+#      目录 files，文件名 rc-lowpass.xsch；覆盖确认选 Yes
+#   5) 标题失去 *；核验文件
 
 $ hdc -t 127.0.0.1:15557 shell "ls -l /data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch"
--rw-rw-rw- 1 20020050 20020050 3575 2026-12-09 14:48 /data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch
+-rw-rw-rw- 1 20020050 20020050 3574 2026-12-09 15:41 /data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch
 
 $ hdc -t 127.0.0.1:15557 shell "sha256sum /data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch"
-c1f46aebd0f8168d2f87a1f44e309d0b994973654ec3ae7a93f35a8d52afeaaf  /data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch
+f9c4f36c5bac66f749644c207cf795152ede489c316bf30e8b7450860e29c190  /data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch
 
-# 结论：文件已写入应用私有 files 目录，3575 字节；哈希与 D7 另存副本 c1f46aeb… 一致。
+# 结论：文件在失败与编辑后的同一轮另存中被写入，3574 字节；
+#       哈希与上一轮未编辑另存副本 c1f46aeb… 不同，说明本轮编辑已落盘。

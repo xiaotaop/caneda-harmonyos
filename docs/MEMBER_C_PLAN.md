@@ -294,8 +294,8 @@ D16 计划项「修复文件阻断问题并提交材料初稿」。完整记录�
 
 ### 已完成
 
-- **C-D4-01（A8）修复并完成设备复测**：`FormatXmlSchematic::save()` / `FormatXmlSymbol::save()` 不再在格式层弹 `QMessageBox`，失败时回填 `QFile::errorString()`，经 `IDocument::save(QString *errorMessage)` 交给调用方；失败路径只弹一次可读提示。另把 `saveAsTo()` 的 `selectedFiles().first()` 改为 `.value(0)`，避免空选择越界。2026-12-09 在模拟器 `127.0.0.1:15557` 上用 D16 HAP `3A2F84BC…` 复测：单个可读错误框、关闭后无重复、失败后可编辑；经 `File > Save as to App Storage...` 的应用自身 `Save File` 对话框另存成功，文件落盘 `/data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch`（3,575 字节，SHA-256 `c1f46aeb…`）。
-- **批量保存路径未改**：`SaveDocumentsDialog` 仍不传 `errorMessage`，失败时只显示通用 `Could not save some files`；本次设备复测只覆盖单文件保存。
+- **C-D4-01（A8）修复并完成设备复测**：`FormatXmlSchematic::save()` / `FormatXmlSymbol::save()` 不再在格式层弹 `QMessageBox`，失败时回填 `QFile::errorString()`，经 `IDocument::save(QString *errorMessage)` 交给调用方；失败路径只弹一次可读提示。另把 `saveAsTo()` 的 `selectedFiles().first()` 改为 `.value(0)`，避免空选择越界。2026-12-09 在模拟器 `127.0.0.1:15557` 上用 D16 HAP `3A2F84BC…` 同一会话连续复测：单个可读错误框、关闭后无重复、失败后编辑（标题 `*`）；同轮经 `File > Save as to App Storage...` 的应用自身 `Save File` 对话框另存成功，文件落盘 `/data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch`（3,574 字节，SHA-256 `f9c4f36c…`）。
+- **批量保存路径**：`SaveDocumentsDialog` 汇总提示仍为 `Could not save some files`；格式层额外弹框已移除，但汇总提示未改。本次设备复测只覆盖单文件保存，批量路径未单独触发。
 - **材料初稿提交复核**：`docs/STORE_LISTING_DRAFT.md` 与 `docs/OPEN_SOURCE_NOTICES.md` 作为 D16 初稿随 PR 提交组长复核，内容未做未经确认的改动。
 - **验收表同步**：A8 行追加 D16 设备复测结果与证据；缺陷表 C-D4-01 状态改为「已修复（D16 设备复测通过）」。
 

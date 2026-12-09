@@ -38,7 +38,7 @@
 
 修复后**单文件保存**路径（`MainWindow::save()`）只由调用方弹一次提示，正文为可读的 `Cannot save document: <系统错误>`；保存失败时 `SchematicDocument::save()` 在清除撤销栈之前返回，文档仍保持已修改状态，可继续编辑或另存。
 
-**批量保存路径**（`SaveDocumentsDialog`）仍调用 `document->save()` 且不传 `errorMessage`：循环结束后只显示一次通用的 `Could not save some files`，不显示具体系统错误。本次修改与设备复测只覆盖单文件保存；批量保存提示未改、未在设备上单独触发。
+**批量保存路径**（`SaveDocumentsDialog`）的汇总提示仍为 `Could not save some files`；本次格式层改动移除了原先文件打开失败时的额外 `Cannot save document!` 弹框，因此批量失败时不会再叠加格式层弹框，但汇总提示本身未改。批量路径未单独复测。
 
 ### 2.3 验收判据对照
 
@@ -50,13 +50,13 @@ D14 冻结文档对 C-D4-01 的验收要求是「只弹一次可读错误提示�
 | 单文件提示可读 | 正文回填 `QFile::errorString()` | **通过**：正文 `Cannot save document: Permission denied`（`d16-02`） |
 | 关闭后无重复 | 格式层不再弹第二个框 | **通过**：关闭后无空正文重复框（`d16-03`） |
 | 编辑可继续 | 失败时不清撤销栈、不改文档修改标记 | **通过**：拖动 R1，标题出现 `*`（`d16-04`） |
-| 可另存 | 失败后文档状态保留，可再走 `File > Save as to App Storage...` | **通过**：应用自身 Qt `Save File` 对话框（bundle `com.caneda.desktop`）保存，标题失去 `*`；文件 3,575 字节，SHA-256 `c1f46aeb…`（`d16-07`/`d16-08`/`d16-09`） |
-| 批量保存提示 | `SaveDocumentsDialog` 未传 `errorMessage`，循环后显示 `Could not save some files` | **未单独复测**；不纳入本次「具体系统错误」结论 |
+| 可另存 | 失败后文档状态保留，可再走 `File > Save as to App Storage...` | **通过（同一轮）**：应用自身 Qt `Save File` 对话框（bundle `com.caneda.desktop`）保存，标题失去 `*`；文件 3,574 字节，SHA-256 `f9c4f36c…`（`d16-07`/`d16-08`/`d16-09`） |
+| 批量保存提示 | `SaveDocumentsDialog` 汇总提示仍为 `Could not save some files`；格式层额外弹框已移除 | **未单独复测**；不纳入本次「具体系统错误」结论 |
 
 ## 3. 验证
 
 - **桌面 CI 构建**：`desktop-and-stage` **通过**（1m26s，[run 48216939625](https://github.com/xiaotaop/caneda-harmonyos/actions/runs/48216939625)），编译了 `fileformats`、`idocument` 与 `mainwindow` 的全部改动。
-- **设备复测（2026-12-09）**：在 `127.0.0.1:15557`（HarmonyOS 7.0.0.107 / API 26 / x86_64 / 2in1）安装 D16 HAP（41,484,548 字节，SHA-256 `3A2F84BC42ACE489DE891083746448D7DEAC5C853B8B48DCB4FE3DD85E49C2E7`），打开包内 RC 样例触发只读保存失败。结果：单个可读错误框、关闭后无重复空框、失败后可拖动 R1（标题出现 `*`）、通过 `File > Save as to App Storage...` 的应用自身 `Save File` 对话框另存并失去 `*`；文件落盘 `/data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch`，3,575 字节，SHA-256 `c1f46aeb…`。完整命令与证据见 [复测记录](evidence/c-d16/d16-a8-retest.log)。
+- **设备复测（2026-12-09，同一轮）**：在 `127.0.0.1:15557`（HarmonyOS 7.0.0.107 / API 26 / x86_64 / 2in1）安装 D16 HAP（41,484,548 字节，SHA-256 `3A2F84BC42ACE489DE891083746448D7DEAC5C853B8B48DCB4FE3DD85E49C2E7`），打开包内 RC 样例触发只读保存失败。结果：单个可读错误框、关闭后无重复空框、失败后拖动 R1（标题出现 `*`）、通过 `File > Save as to App Storage...` 的应用自身 `Save File` 对话框另存并失去 `*`；文件落盘 `/data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch`，3,574 字节，SHA-256 `f9c4f36c…`（与未编辑副本 `c1f46aeb…` 不同，说明编辑已落盘）。完整命令与证据见 [复测记录](evidence/c-d16/d16-a8-retest.log)。
 - **静态核对**：`FormatXmlSchematic::save` / `FormatXmlSymbol::save` 已无内部 `QMessageBox`；`SchematicDocument::save` / `SymbolDocument::save` 均传递 `errorMessage`。
 
 ## 4. 材料初稿提交
@@ -97,4 +97,4 @@ D14 冻结文档对 C-D4-01 的验收要求是「只弹一次可读错误提示�
 | `docs/evidence/c-d16/d16-a8-retest.log` | A8 / C-D4-01 设备复测命令与结果 |
 | `docs/evidence/c-d16/d16-01` … `d16-04` | RC 打开、单个错误框、无重复、失败后编辑 |
 | `docs/evidence/c-d16/d16-07` / `d16-08` | 应用存储 `Save File` 对话框与另存完成 |
-| `docs/evidence/c-d16/d16-09-appstorage-file-check.log` | 应用存储文件落盘核验（3575 字节，SHA-256 `c1f46aeb…`） |
+| `docs/evidence/c-d16/d16-09-appstorage-file-check.log` | 同一轮文件落盘核验（3574 字节，SHA-256 `f9c4f36c…`） |
