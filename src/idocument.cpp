@@ -727,7 +727,7 @@ namespace Caneda
 
         if(info.suffix() == "xsch") {
             FormatXmlSchematic *format = new FormatXmlSchematic(this);
-            if(!format->save()) {
+            if(!format->save(errorMessage)) {
                 return false;
             }
 
@@ -1377,7 +1377,7 @@ namespace Caneda
 
         if(info.suffix() == "xsym") {
             FormatXmlSymbol *format = new FormatXmlSymbol(this);
-            if(!format->save()) {
+            if(!format->save(errorMessage)) {
                 return false;
             }
 

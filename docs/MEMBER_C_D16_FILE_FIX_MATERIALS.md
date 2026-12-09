@@ -1,0 +1,91 @@
+# 成员 C · D16 文件阻断修复与材料初稿提交
+
+- 日期：2026-12-09
+- 分支：`fix/c-d16-file-blockers`
+- 计划项：D16「修复文件阻断问题并提交材料初稿」
+- 结论：**C-D4-01（保存失败重复弹空框）代码修复已提交，待模拟器/最终候选包复测；商店文案与开源清单初稿随本 PR 提交组长复核。**
+
+## 1. 本轮文件阻断范围
+
+按 [D14 功能冻结与缺陷分工](LEADER_D14_FEATURE_FREEZE.md)，成员 C 主责的文件类缺陷为 **C-D4-01（A8）保存失败重复弹空框**。本轮只改这一项代码，不改变 A1/A3/C2 的环境/输入结论：
+
+| 项目 | 本轮处理 |
+|---|---|
+| C-D4-01 保存失败重复弹空框 | **修复代码已提交**，见 §2 |
+| A1 / A3 应用存储另存确认路径不可触发 | 环境/输入问题，未改代码；D15 记录为「本次观察、待补证」 |
+| C2 系统另存后重开读到 2k | 证据待补，未改代码；D15 记录为「待补证」 |
+| C-D4-02 缺库仅写日志 | 属元件库提示，不在「文件阻断」范围；仍待修复（成员 C 主责、成员 A 协助） |
+
+## 2. C-D4-01 根因与修复
+
+### 2.1 根因
+
+`FormatXmlSchematic::save()` 与 `FormatXmlSymbol::save()` 在 `QFile::open()` 失败时：
+
+1. 直接弹出 `QMessageBox::critical(nullptr, "Error", "Cannot save document!")`；
+2. 返回 `false`，但**没有回填** `IDocument::save(QString *errorMessage)` 的错误信息。
+
+调用方（`MainWindow::save()`、`SaveDocumentsDialog`）收到 `false` 后再弹第二个对话框；由于 `errorMessage` 为空，第二个框只有文件路径标题、正文为空。这就是 A8 观察到的「先 `Cannot save document!`，再空正文重复框」。
+
+### 2.2 修改
+
+| 文件 | 修改 |
+|---|---|
+| `src/fileformats.h` | `FormatXmlSchematic::save` / `FormatXmlSymbol::save` 增加 `QString *errorMessage = nullptr` |
+| `src/fileformats.cpp` | 删除两个 `save()` 内部的 `QMessageBox`；失败时回填 `QFile::errorString()`（无场景时回填对应说明） |
+| `src/idocument.cpp` | `SchematicDocument::save()`、`SymbolDocument::save()` 把 `errorMessage` 传给格式层 |
+| `src/mainwindow.cpp` | `saveAsTo()` 用 `selectedFiles().value(0)` 替代 `.first()`，避免对话框接受但无选中文件时越界 |
+
+修复后失败路径只由调用方弹一次提示，正文为可读的 `Cannot save document: <系统错误>`；保存失败时 `SchematicDocument::save()` 在清除撤销栈之前返回，文档仍保持已修改状态，可继续编辑或另存。
+
+### 2.3 验收判据对照
+
+D14 冻结文档对 C-D4-01 的验收要求是「只弹一次可读错误提示，编辑和另存可继续」：
+
+| 判据 | 代码路径 | 设备复测 |
+|---|---|---|
+| 只弹一次提示 | 格式层不再弹框，仅调用方弹一次 | 待最终候选包复测 |
+| 提示可读 | 正文回填 `QFile::errorString()` | 待最终候选包复测 |
+| 编辑可继续 | 失败时不清撤销栈、不改文档修改标记 | 待最终候选包复测 |
+| 可另存 | 失败后文档状态保留，可再走 `File > Save as...` | 待最终候选包复测 |
+
+## 3. 验证
+
+- **桌面 CI 构建**：本 PR 的 `desktop-and-stage` 会编译全部改动；结果以 PR 检查为准。
+- **模拟器复测**：本会话 `hdc list targets` 无设备，未执行设备侧复现；D16 只提交代码修复，**不把 A8 标为通过**。最终候选包上按上表复测后再更新验收表。
+- **静态核对**：`FormatXmlSchematic::save` / `FormatXmlSymbol::save` 已无内部 `QMessageBox`；`SchematicDocument::save` / `SymbolDocument::save` 均传递 `errorMessage`。
+
+## 4. 材料初稿提交
+
+本轮把 D12 起草的两份材料作为 D16 初稿提交组长复核，内容未做未经确认的改动：
+
+| 材料 | 内容 | 本轮状态 |
+|---|---|---|
+| [商店文案初稿](STORE_LISTING_DRAFT.md) | 应用信息、描述、已验证卖点、权限说明、已知限制、截图候选 | 提交复核 |
+| [第三方开源组件与许可证清单](OPEN_SOURCE_NOTICES.md) | 随包二进制、版本、许可证、随包许可文本与缺口 | 提交复核 |
+
+需要在 D17/D18 前由组长确认或继续补齐的事项：
+
+- 发布主体、正式版本号与分发地区（AGC 控制台）；
+- 模板默认权限是否裁剪（相机、麦克风、位置、蓝牙等）；
+- Qt 采用 LGPLv3 还是商业许可，以及 Qt/Qwt/libc++ 许可证全文入包；
+- 正式商店截图的裁剪/重拍；
+- 正式签名包出包后重新解包核对开源清单。
+
+## 5. 未完成与边界
+
+- **A8 仍为部分通过**：代码修复已提交，但设备侧「只弹一次、编辑与另存可继续」尚未在候选包复测。
+- **C-D4-02 未修复**：缺库符号仅写日志，属另一项缺陷，需在后续轮次处理。
+- **A1 / A3 / C2**：仍受应用存储另存确认路径与证据缺口影响，本轮未改代码。
+- 本 PR 不包含正式签名包、AGC 提交或材料终审。
+
+## 6. 相关文件
+
+| 文件 | 用途 |
+|---|---|
+| `src/fileformats.h` / `src/fileformats.cpp` | 格式层保存错误回填，移除内部弹框 |
+| `src/idocument.cpp` | 文档保存传递 `errorMessage` |
+| `src/mainwindow.cpp` | 另存对话框空选择保护 |
+| `docs/MEMBER_C_ACCEPTANCE.md` | A8 与 C-D4-01 状态更新 |
+| `docs/STORE_LISTING_DRAFT.md` | 商店文案初稿 |
+| `docs/OPEN_SOURCE_NOTICES.md` | 开源清单初稿 |

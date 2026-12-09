@@ -389,7 +389,7 @@ namespace Caneda
 
         QString fileName;
         if (dialog.exec()) {
-            fileName = dialog.selectedFiles().first();
+            fileName = dialog.selectedFiles().value(0);
         }
 
         if(fileName.isEmpty()) {
