@@ -51,7 +51,7 @@ D14 冻结文档对 C-D4-01 的验收要求是「只弹一次可读错误提示�
 
 ## 3. 验证
 
-- **桌面 CI 构建**：本 PR 的 `desktop-and-stage` 会编译全部改动；结果以 PR 检查为准。
+- **桌面 CI 构建**：`desktop-and-stage` **通过**（1m26s，[run 48216939625](https://github.com/xiaotaop/caneda-harmonyos/actions/runs/48216939625)），编译了 `fileformats`、`idocument` 与 `mainwindow` 的全部改动。
 - **模拟器复测**：本会话 `hdc list targets` 无设备，未执行设备侧复现；D16 只提交代码修复，**不把 A8 标为通过**。最终候选包上按上表复测后再更新验收表。
 - **静态核对**：`FormatXmlSchematic::save` / `FormatXmlSymbol::save` 已无内部 `QMessageBox`；`SchematicDocument::save` / `SymbolDocument::save` 均传递 `errorMessage`。
 
