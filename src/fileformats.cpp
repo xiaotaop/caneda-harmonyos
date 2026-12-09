@@ -1557,9 +1557,11 @@ namespace Caneda
         }
 
         QTextStream in(&file);
-        parseFile(&in);  // Parse the raw file
-        file.close();
-
+        if(!parseFile(&in)) {
+            QMessageBox::critical(nullptr, tr("Error"),
+                                  tr("The waveform file is incomplete or invalid."));
+            return false;
+        }
         return true;
     }
 
@@ -1574,11 +1576,18 @@ namespace Caneda
      *
      * \todo There can be more than one plot set. This should be considered.
      */
-    void FormatRawSimulation::parseFile(QTextStream *file)
+    bool FormatRawSimulation::parseFile(QTextStream *file)
     {
         int nvars = 0;     // Number of variables
         int npoints = 0;   // Number of points in the simulation
         bool real = true;  // Transient/AC simulation: real = transient / false = ac (complex numbers)
+        bool loadedPlot = false;
+        const auto discardPendingCurves = [this] {
+            qDeleteAll(plotCurves);
+            qDeleteAll(plotCurvesPhase);
+            plotCurves.clear();
+            plotCurvesPhase.clear();
+        };
 
         QString line = file->readLine();
 
@@ -1590,28 +1599,31 @@ namespace Caneda
 
             // Ignore the following keywords: title, date, plotname
             if( keyword == "flags" ) {
-                if(tok.at(1) == " real") {
+                if(tok.value(1) == " real") {
                     real = true;
                 }
-                else if(tok.at(1) == " complex") {
+                else if(tok.value(1) == " complex") {
                     real = false;
                 }
                 else {
-                    qDebug() << "Warning: unknown flag: " + tok.at(1);
+                    qDebug() << "Warning: unknown flag: " + tok.value(1);
                 }
             }
             else if( keyword == "no. variables") {
-                nvars = tok.at(1).toInt();
+                nvars = tok.value(1).toInt();
             }
             else if( keyword == "no. points") {
-                npoints = tok.at(1).toInt();
+                npoints = tok.value(1).toInt();
             }
             else if( keyword == "variables") {
 
-                plotCurves.clear();
-                plotCurvesPhase.clear();
+                discardPendingCurves();
                 for(int i = 0; i < nvars; i++) {
                     line = file->readLine();
+                    if(line.isNull()) {
+                        discardPendingCurves();
+                        return false;
+                    }
 
                     tok = line.split("\t", Qt::SkipEmptyParts);
                     if(tok.size() >= 3){
@@ -1640,16 +1652,35 @@ namespace Caneda
                     }
                 }
             }
-            else if( keyword == "values" ) {
-                parseAsciiData(file, nvars, npoints, real);  // Read the data itself
-            }
-            else if( keyword == "binary") {
-                parseBinaryData(file, nvars, npoints, real);  // Read the data itself
+            else if(keyword == "values" || keyword == "binary") {
+                if(nvars <= 0 || npoints <= 0 || plotCurves.size() != nvars ||
+                   (!real && plotCurvesPhase.size() != nvars)) {
+                    discardPendingCurves();
+                    return false;
+                }
+                if(keyword == "values") {
+                    if(!parseAsciiData(file, nvars, npoints, real)) {
+                        discardPendingCurves();
+                        return false;
+                    }
+                } else {
+                    parseBinaryData(file, nvars, npoints, real);
+                }
+                // Curves after the scale are now owned by the scene.
+                delete plotCurves.takeFirst();
+                if(!real) {
+                    delete plotCurvesPhase.takeFirst();
+                }
+                plotCurves.clear();
+                plotCurvesPhase.clear();
+                loadedPlot = true;
             }
 
             // Read the next line
             line = file->readLine();
         }
+        discardPendingCurves();
+        return loadedPlot;
     }
 
     /*!
@@ -1663,109 +1694,63 @@ namespace Caneda
      *
      * \sa parseBinaryData(), parseFile()
      */
-    void FormatRawSimulation::parseAsciiData(QTextStream *file, const int nvars, const int npoints, const bool real)
+    bool FormatRawSimulation::parseAsciiData(QTextStream *file, int nvars, int npoints, bool real)
     {
-        // Create the arrays to deal with the data
-        QList<double*> dataSamples;               // List of curve's magnitude data. Once filled, used to set data in plotCurves.
-        QList<double*> dataSamplesPhase;          // List of curve's phase data. Used for complex numbers. Once filled, used to set data in plotCurves.
+        QVector<QVector<double>> samples(nvars);
+        QVector<QVector<double>> phases(real ? 0 : nvars);
+        const QRegularExpression whitespace(QStringLiteral("\\s"));
 
-        for(int i = 0; i < nvars; i++) {
-            if(real) {
-                // If dealing with real numbers, create an array only for the magnitude and use the provided curve types
-                double *data = new double[npoints];  // Create new dataset
-                dataSamples.append(data);  // Append new data set to the list
-            }
-            else {
-                // If dealing with complex numbers, create an array for the magnitude and another one for the phase
-                double *data = new double[npoints];  // Create new dataset
-                double *dataPhase = new double[npoints];  // Create new dataset
-                dataSamples.append(data);  // Append new data set to the list
-                dataSamplesPhase.append(dataPhase);  // Append new data set to the list
-            }
-        }
-
-        // ngspice write can separate ASCII points with empty lines.
-        const auto readValueLine = [file]() {
-            QString line = file->readLine();
-            while (!line.isNull() && line.trimmed().isEmpty())
-                line = file->readLine();
-            return line;
-        };
-
-        // Read the data
-        if(real) {
-            // The data is of type real
-            for(int i = 0; i < npoints; i++){
-                for(int j = 0; j < nvars; j++){
-                    QString line = readValueLine();
-                    dataSamples[j][i] = line.split("\t").last().toDouble();
-                }
-            }
-
-            // Avoid the first var, as it is the time base for the rest
-            // of the curves.
-            for(int i = 1; i < nvars; i++){
-                // Copy the data into the curves
-                plotCurves[i]->setSamples(dataSamples[0], dataSamples[i], npoints);
-                // Add the curve to the scene
-                chartScene()->addItem(plotCurves[i]);
-            }
-        }
-        else {
-            // The data is of type complex
-            double real = 0;
-            double imaginary = 0;
-            double magnitude = 0;
-            double phase = 0;
-
-            // Read the data values, converting the complex data into
-            // magnitude and phase data.
-            for(int i = 0; i < npoints; i++){
-                for(int j = 0; j < nvars; j++){
-                    QString line = readValueLine();
-                    QStringList tok = line.split("\t");
-                    line = tok.last();  // Get the complex numeric data
-                    tok = line.split(",");  // Split real and imaginary part
-
-                    real = tok.first().toDouble();  // Get the real part
-                    if (j == 0) { // the first variable is frequency; it has no imag. part
-                        imaginary = 0.0;
-                    } else {
-                        imaginary = tok.last().toDouble();  // Get the imaginary part
+        for(int i = 0; i < npoints; ++i) {
+            for(int j = 0; j < nvars; ++j) {
+                // ngspice write can separate ASCII points with empty lines.
+                QString value;
+                do {
+                    value = file->readLine();
+                    if(value.isNull()) {
+                        return false;
                     }
+                    value = value.trimmed();
+                } while(value.isEmpty());
 
-                    magnitude = qSqrt(real*real + imaginary*imaginary);  // Calculate the magnitude part
-                    phase = qAtan(imaginary/real) * 180/M_PI;  // Calculate the phase part
-
-                    dataSamples[j][i] = magnitude;
-                    dataSamplesPhase[j][i] = phase;
+                if(j == 0) {
+                    bool validIndex = false;
+                    const int separator = value.indexOf(whitespace);
+                    if(separator <= 0 || value.left(separator).toInt(&validIndex) != i || !validIndex) {
+                        return false;
+                    }
+                    value = value.mid(separator + 1);
                 }
-            }
 
-            // Convert the magnitude values into dB ( dB = 20*log10(V) ).
-            // Avoid the first var (var=0), as it is the frequency base
-            // for the rest of the curves.
-            for(int i = 0; i < npoints; i++){
-                for(int j = 1; j < nvars; j++){
-                    dataSamples[j][i] = 20*log10(dataSamples[j][i]);
+                bool validReal = false;
+                const double re = (real ? value : value.section(',', 0, 0)).toDouble(&validReal);
+                if(!validReal || !qIsFinite(re)) {
+                    return false;
                 }
-            }
+                if(real || j == 0) {
+                    samples[j].append(real ? re : qAbs(re));
+                    continue;
+                }
 
-            // Avoid the first var, as it is the frequency base for the
-            // rest of the curves.
-            for(int i = 1; i < nvars; i++){
-                // Copy the data into the curves
-                plotCurves[i]->setSamples(dataSamples[0], dataSamples[i], npoints);
-                plotCurvesPhase[i]->setSamples(dataSamples[0], dataSamplesPhase[i], npoints);
-                // Add the curve to the scene
-                chartScene()->addItem(plotCurves[i]);
-                chartScene()->addItem(plotCurvesPhase[i]);
+                bool validImaginary = false;
+                const double im = value.section(',', 1).toDouble(&validImaginary);
+                if(!validImaginary || !qIsFinite(im)) {
+                    return false;
+                }
+                samples[j].append(20 * log10(qSqrt(re * re + im * im)));
+                phases[j].append(qAtan(im / re) * 180 / M_PI);
             }
         }
 
-        // Delete the temporal data arrays
-        qDeleteAll(dataSamples);
-        qDeleteAll(dataSamplesPhase);
+        // Publish curves only after reading the complete plot.
+        for(int j = 1; j < nvars; ++j) {
+            plotCurves[j]->setSamples(samples[0].constData(), samples[j].constData(), npoints);
+            chartScene()->addItem(plotCurves[j]);
+            if(!real) {
+                plotCurvesPhase[j]->setSamples(samples[0].constData(), phases[j].constData(), npoints);
+                chartScene()->addItem(plotCurvesPhase[j]);
+            }
+        }
+        return true;
     }
 
     /*!
