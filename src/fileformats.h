@@ -185,8 +185,8 @@ namespace Caneda
         bool load();
 
     private:
-        void parseFile(QTextStream *file);
-        void parseAsciiData(QTextStream *file, const int nvars, const int npoints, const bool real);
+        bool parseFile(QTextStream *file);
+        bool parseAsciiData(QTextStream *file, int nvars, int npoints, bool real);
         void parseBinaryData(QTextStream *file, const int nvars, const int npoints, const bool real);
 
         ChartScene* chartScene() const;

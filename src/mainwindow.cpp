@@ -157,7 +157,7 @@ namespace Caneda
                 open(str);
             }
         }
-        else {
+        if(!manager->currentDocument()) {
             manager->newDocument(SchematicContext::instance());
         }
 

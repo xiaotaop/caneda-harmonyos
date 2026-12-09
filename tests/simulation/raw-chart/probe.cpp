@@ -5,6 +5,7 @@
 #include <QGenericPlugin>
 #include <QMainWindow>
 #include <QMenu>
+#include <QMessageBox>
 #include <QTextStream>
 #include <QTimer>
 #include <qwt_plot.h>
@@ -69,6 +70,30 @@ bool saveRawCopy(const QString &path)
     return false;
 }
 
+void verifyRejectedRaw(QObject *session)
+{
+    auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+    const bool rejected = dialog &&
+        dialog->text() == QStringLiteral("The waveform file is incomplete or invalid.");
+    if(dialog) {
+        dialog->accept();
+    }
+    // A startup file can show the dialog before QApplication::exec().
+    QTimer::singleShot(0, session, [rejected] {
+        bool hasMainWindow = false;
+        for(QWidget *widget : QApplication::allWidgets()) {
+            if(!widget->isVisible())
+                continue;
+            if(qobject_cast<QwtPlot *>(widget)) {
+                qApp->exit(1);
+                return;
+            }
+            hasMainWindow |= qobject_cast<QMainWindow *>(widget) != nullptr;
+        }
+        qApp->exit(rejected && hasMainWindow ? 0 : 1);
+    });
+}
+
 } // namespace
 
 class RawChartProbe : public QGenericPlugin
@@ -80,11 +105,16 @@ public:
     QObject *create(const QString &key, const QString &) override
     {
         const QString path = qEnvironmentVariable("CANEDA_RAW_TRACE");
-        if (key != QStringLiteral("caneda_raw_chart") || path.isEmpty())
+        const bool expectRejection = qEnvironmentVariableIsSet("CANEDA_RAW_EXPECT_REJECTION");
+        if (key != QStringLiteral("caneda_raw_chart") || (path.isEmpty() && !expectRejection))
             return nullptr;
 
         auto *session = new QObject;
-        QTimer::singleShot(0, session, [path] {
+        QTimer::singleShot(0, session, [path, expectRejection, session] {
+            if(expectRejection) {
+                verifyRejectedRaw(session);
+                return;
+            }
             const QString copy = qEnvironmentVariable("CANEDA_RAW_COPY");
             const bool recorded = recordRcCurve(path);
             qApp->exit(recorded && (copy.isEmpty() || saveRawCopy(copy)) ? 0 : 1);
