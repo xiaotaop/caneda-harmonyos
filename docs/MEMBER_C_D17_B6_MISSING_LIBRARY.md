@@ -72,7 +72,7 @@
 | `File > Save as to App Storage...` 写出新副本 | 覆盖旧副本确认后写出 3,578 字节；副本中 V1 名称、库、标签、位置和七项参数全部保留 | [另存对话框](evidence/c-b6/b6-03-saveas-dialog.jpeg) · [覆盖确认](evidence/c-b6/b6-04-overwrite.jpeg) · [另存后 XML](evidence/c-b6/b6-after-saveas.xsch) |
 | 在副本上删除 R1 后 `Ctrl+S` | 标题由 `*` 恢复为无修改标记；文件 2,798 字节，R1 消失，V1 数据不变 | [删除后](evidence/c-b6/b6-07-after-delete.jpeg) · [保存后](evidence/c-b6/b6-08-after-save.jpeg) · [保存后 XML](evidence/c-b6/b6-after-save.xsch) |
 | 关闭后从应用存储重新打开保存结果 | 再次提示缺库；关闭提示后 R1 不再出现，C1、Sim1 正常，标题无 `*` | [重开提示](evidence/c-b6/b6-10-reopen-warning.jpeg) · [重开后画布](evidence/c-b6/b6-11-reopen-verified.jpeg) |
-| 抽测正常图纸 | 打开 `rc-lowpass.xsch`，`Ctrl+S` 后重开，R1/C1/V1/Sim1 与参数完整，文件 SHA-256 仍为 `f9c4f36c…` | [正常图纸打开](evidence/c-b6/b6-12-rc-open.jpeg) · [保存重开](evidence/c-b6/b6-13-rc-reopen.jpeg) · [保存后 XML](evidence/c-b6/b6-rc-after-save.xsch) |
+| 抽测正常图纸 | 打开 `rc-lowpass.xsch`，`Ctrl+S` 后重开，R1/C1/V1/Sim1 与参数完整，文件 SHA-256 仍为 `f9c4f36c…`（上一构建抽测；位号补丁不涉及该路径） | [正常图纸打开](evidence/c-b6/b6-12-rc-open.jpeg) · [保存重开](evidence/c-b6/b6-13-rc-reopen.jpeg) · [保存后 XML](evidence/c-b6/b6-rc-after-save.xsch) |
 | 在缺库副本上新增可用电压源 | Quick Insert 放置 `Voltage Source`，新元件自动编号为 **V2**（`Vdc=5`）；缺库 V1 仍为 V1 | [新电压源 V2](evidence/c-b6/b6-designator-14-v2.jpeg) · [保存后画面](evidence/c-b6/b6-designator-16-saved2.jpeg) |
 | 保存两电压源结果 | 文件 4,301 字节，包含 `Voltage Source / Sources / V2` 与 `Voltage Source Pulse / MissingLib / V1`，无重复位号 | [两电压源 XML](evidence/c-b6/b6-two-sources.xsch) · [检查输出](evidence/c-b6/b6-check-two-sources.log) |
 | 恢复库后重开 | 在临时测试包中加入 `MissingLib` 与两电压源样例后重开，V1、V2 均解析并显示，位号分别为 V1、V2 | [恢复库重开](evidence/c-b6/b6-restored-library-open.jpeg) |
@@ -90,7 +90,7 @@ PASS: unresolved component preserved across save
 - 另存结果：`docs/evidence/c-b6/b6-check-saveas.log`（`PASS`）
 - 删除 R1 后保存结果：`docs/evidence/c-b6/b6-check-after-save.log`（`PASS`）
 - 两电压源结果：`docs/evidence/c-b6/b6-check-two-sources.log`（`PASS`，标签 `V2, R1, C1, Sim1, V1`，无重复）
-- 原始样例 SHA-256 `c78b8b7c…`，另存后 `f68802b9…`，删除 R1 后保存 `13e8a4f2…`，两电压源保存 `b2ff2d1b…`，详见 `docs/evidence/c-b6/b6-env-hashes.log`。
+- 原始样例 SHA-256 `c78b8b7c…`，另存后 `f68802b9…`，删除 R1 后保存 `96db5cbf…`，两电压源保存 `b2ff2d1b…`，详见 `docs/evidence/c-b6/b6-env-hashes.log`。
 
 ### 3.1 恢复库重开测试包
 
