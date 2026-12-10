@@ -1,0 +1,32 @@
+# D17 组长统一候选 HAP · 两套样例 RAW 核对（2026-12-10）
+# HAP: caneda-d17-team-candidate-x86_64.hap
+# 大小: 41,407,724 bytes
+# SHA-256: 27BFA52E072A02921FB987B215B21283E095469489BEC397A2CC764B5C333A23
+# 源码: 6ac2829ab22f4869e2d8b332e3f92b0ceaadeb1e
+# 设备: 127.0.0.1:15557, HarmonyOS 7.0.0.107 / API 26 / x86_64 / 2in1
+# 安装后 updateTime: 1796881881144
+# 运行时间: RC 2026-12-10 13:52；整流 2026-12-10 13:53
+
+$ python tests/files/check_raw_checkpoints.py docs/evidence/c-d17/final-rc.raw tests/files/samples/expected.json rc-lowpass
+raw: docs/evidence/c-d17/final-rc.raw
+plot=Transient Analysis vars=3 points=719 t=[0, 0.007]
+columns: time, v(in), v(out)
+   time(s)  sample(s)   measured   expected      diff     tol  result
+  0.000500   0.000503   0.000000   0.000000  0.000000   0.003  PASS
+  0.002003   0.002003   3.164797   3.165195  0.000398   0.010  PASS
+  0.004003   0.004003   4.751636   4.751686  0.000050   0.010  PASS
+  0.006003   0.006003   4.966388   4.966394  0.000006   0.010  PASS
+  0.007000   0.007000   4.987601   4.987600  0.000001   0.010  PASS
+worst |diff| = 0.000398 V, 5/5 within tolerance
+SHA256(final-rc.raw) = 265BD7615D489B9610EEA8A993D2EF23951CA3524FB7F38F2C60DA0C7F87598D
+
+$ python tests/files/check_raw_checkpoints.py docs/evidence/c-d17/final-diode.raw tests/files/samples/expected.json diode-rectifier
+raw: docs/evidence/c-d17/final-diode.raw
+plot=Transient Analysis vars=3 points=6008 t=[0, 0.06]
+columns: time, v(in), v(out)
+   time(s)  sample(s)   measured   expected      diff     tol  result
+  0.030000   0.030003   9.158440   9.064500  0.093940   0.300  PASS
+  0.040000   0.040003   8.965638   8.888400  0.077238   0.300  PASS
+  0.050000   0.050003   9.158440   9.064500  0.093940   0.300  PASS
+worst |diff| = 0.093940 V, 3/3 within tolerance
+SHA256(final-diode.raw) = 3144E70FEBB8524EEC03B82BF7E19411EEFE772929BEC89B0E205509241D9029
