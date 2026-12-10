@@ -1,0 +1,74 @@
+# D16 A8 / C-D4-01 修复复测记录（2026-12-09）
+
+- 设备：DevEco Studio 模拟器 `127.0.0.1:15557`，HarmonyOS 7.0.0.107(SP8DEVC00E47R1P3) / API 26 / x86_64 / 2in1
+- 源码：`fix/c-d16-file-blockers` 分支（修复提交 `37b4ed32`）
+- HAP：`entry-default-unsigned.hap`，41,484,548 字节，SHA-256 `3A2F84BC42ACE489DE891083746448D7DEAC5C853B8B48DCB4FE3DD85E49C2E7`
+- 构建：`platform/harmonyos/build_caneda_hap.ps1`，模板 + Qt for HarmonyOS x86_64 + Qwt + ngspice stage
+- 安装：`hdc -t 127.0.0.1:15557 install -r <hap>` → `install bundle successfully.`
+- 启动：`aa start -a QAbility -b com.caneda.desktop --ps io.qt.appArgsJson '[\"/data/storage/el1/bundle/entry/resources/resfile/share/caneda/samples/rc-lowpass/rc-lowpass.xsch\"]'`
+  - 注意：经 `hdc shell` 传递时 JSON 内的双引号需写成 `\"`，否则报 `Want parameter 'io.qt.appArgsJson' is invalid`。
+
+## 1. 复现只读保存失败
+
+打开包内 RC 样例后，执行 `File > Save`，未先修改文档。
+
+结果（`d16-02-save-failure-single-dialog.jpeg`）：
+
+- 只出现 **1 个**错误对话框；
+- 标题为完整文件路径
+  `/data/storage/el1/bundle/entry/resources/resfile/share/caneda/samples/rc-lowpass/rc-lowpass.xsch : File save error`；
+- 正文为可读的 `Cannot save document: Permission denied`；
+- 没有 D15/D11 记录的第二个「标题为文件路径、正文为空」的重复错误框。
+
+## 2. 关闭首个提示后检查是否重复
+
+通过 `uitest dumpLayout -i` 取得对话框关闭按钮 bounds `[1959,900][2012,953]`，用
+`uitest uiInput click 1985 926` 关闭。
+
+结果（`d16-03-after-dismiss-no-duplicate.jpeg`）：
+
+- 对话框关闭后直接回到主窗口；
+- **没有再次弹出空正文错误框**；
+- 随后在同一轮内拖动 R1，标题出现 `*`；该截图同时记录「关闭后无重复」和「编辑已生效」。
+- 应用未重启、未崩溃。
+
+## 3. 失败后另存（与失败、编辑同一轮）
+
+保持上一节同一会话，通过 `File > Save as to App Storage...` 打开**应用自身的 Qt `Save File` 对话框**（`d16-07-appstorage-save-dialog.jpeg`；截图标题栏仍为 `rc-lowpass.xsch*`；`uitest dumpLayout` 显示该窗口 bundle 为 `com.caneda.desktop`，标题 `Save File`，不是系统选择器），目录为 `files`，文件名为 `rc-lowpass.xsch`，点击 Save 并在覆盖确认框选 Yes。
+
+结果（`d16-08-appstorage-save-completed.jpeg`）：
+
+- 对话框关闭，标题与标签页为 `rc-lowpass.xsch`，**标题失去 `*`**；
+- 文件核验（`d16-09-appstorage-file-check.log`）：
+  - 路径 `/data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch`；
+  - 大小 3,574 字节，修改时间 2026-12-09 15:41；
+  - SHA-256 `f9c4f36c5bac66f749644c207cf795152ede489c316bf30e8b7450860e29c190`。
+- 该哈希与上一轮未编辑另存副本 `c1f46aeb…` 不同，说明本轮编辑已随另存落盘。
+
+> 说明：本轮从打开样例、保存失败、关闭提示、编辑 R1 到应用存储另存均在同一会话完成；未评价默认文件名的命名体验，自定义文件名仍受模拟器输入法授权页限制。
+
+## 4. 结论
+
+D14 冻结文档对 C-D4-01 的修复验收要求是「只弹一次可读错误提示，编辑和另存可继续」：
+
+| 判据 | 结果 | 证据 |
+|---|---|---|
+| 只弹一次可读提示 | **通过** | `d16-02-save-failure-single-dialog.jpeg` |
+| 关闭后无重复空框 | **通过** | `d16-03-after-dismiss-no-duplicate.jpeg` |
+| 失败后可继续编辑 | **通过**（关闭提示后拖动 R1，标题出现 `*`） | `d16-03-after-dismiss-no-duplicate.jpeg` |
+| 失败后可另存 | **通过**（应用存储 `Save File` 对话框，文件已落盘） | `d16-07` / `d16-08` / `d16-09` |
+
+C-D4-01 判定为**已修复并通过设备复测**。A8 的「写入/关闭失败分支」（磁盘满、目标被替换）仍未构造，A8 行整体保留**部分通过**。
+
+> 批量保存路径（`SaveDocumentsDialog`）的汇总提示仍为 `Could not save some files`；本次格式层改动移除了原先文件打开失败时的额外弹框，但汇总提示本身未改。本次未单独触发批量保存，不纳入「具体系统错误」结论。
+
+## 5. 证据
+
+| 文件 | 内容 |
+|---|---|
+| `d16-01-rc-opened.jpeg` | 安装后打开包内 RC 样例，R1=1k |
+| `d16-02-save-failure-single-dialog.jpeg` | 只读路径保存失败：单个可读错误框 |
+| `d16-03-after-dismiss-no-duplicate.jpeg` | 关闭首个提示后无重复空框 |
+| `d16-07-appstorage-save-dialog.jpeg` | 应用存储入口：Qt `Save File` 对话框（bundle `com.caneda.desktop`） |
+| `d16-08-appstorage-save-completed.jpeg` | 另存完成，标题 `rc-lowpass.xsch` 无 `*` |
+| `d16-09-appstorage-file-check.log` | 同一轮文件落盘核验：3574 字节，SHA-256 `f9c4f36c…` |

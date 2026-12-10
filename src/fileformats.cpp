@@ -63,9 +63,12 @@ namespace Caneda
      *
      * \sa saveText(), load()
      */
-    bool FormatXmlSchematic::save() const
+    bool FormatXmlSchematic::save(QString *errorMessage) const
     {
         if(!graphicsScene()) {
+            if (errorMessage) {
+                *errorMessage = QObject::tr("Cannot save document: no schematic scene.");
+            }
             return false;
         }
 
@@ -77,8 +80,9 @@ namespace Caneda
 
         QFile file(fileName());
         if(!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            QMessageBox::critical(nullptr, QObject::tr("Error"),
-                    QObject::tr("Cannot save document!"));
+            if (errorMessage) {
+                *errorMessage = QObject::tr("Cannot save document: %1").arg(file.errorString());
+            }
             return false;
         }
 
@@ -515,9 +519,12 @@ namespace Caneda
      *
      * \sa saveText(), load()
      */
-    bool FormatXmlSymbol::save() const
+    bool FormatXmlSymbol::save(QString *errorMessage) const
     {
         if(!graphicsScene()) {
+            if (errorMessage) {
+                *errorMessage = QObject::tr("Cannot save document: no symbol scene.");
+            }
             return false;
         }
 
@@ -529,8 +536,9 @@ namespace Caneda
 
         QFile file(fileName());
         if(!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            QMessageBox::critical(nullptr, QObject::tr("Error"),
-                    QObject::tr("Cannot save document!"));
+            if (errorMessage) {
+                *errorMessage = QObject::tr("Cannot save document: %1").arg(file.errorString());
+            }
             return false;
         }
 

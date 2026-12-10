@@ -287,3 +287,22 @@ D15 计划项「执行干净安装回归」：自建包的干净安装与启动�
 - **B6 未执行**：本包不含 `testcases/`，缺库负例未随包，应用沙箱对 shell 只读无法注入；建议候选包一并打包 `tests/files/corrupt/`。
 - **C6 未执行**：需配合成员 B。
 - **写入不可见（根因待查）**：同一模拟器状态下 D14 包与 D15 自建包均出现「保存被接受但 `files/` 无文件、仿真成功但找不到运行目录」；**重启后恢复过一次、随后复现**。本轮**不下「非代码回归」或「已规避」的定论**，根因待查。三轮运行目录（`run-WAAtnQ` / `run-okUrdt` / `run-BqCElh`）的包体、轮次与宿主可见性见运行记录 §4.2；`run-okUrdt` 仅确认目录可见，未验证其中 RAW 可读。
+
+## D16 进展（2026-12-09）
+
+D16 计划项「修复文件阻断问题并提交材料初稿」。完整记录见 `docs/MEMBER_C_D16_FILE_FIX_MATERIALS.md`。
+
+### 已完成
+
+- **C-D4-01（A8）修复并完成设备复测**：`FormatXmlSchematic::save()` / `FormatXmlSymbol::save()` 不再在格式层弹 `QMessageBox`，失败时回填 `QFile::errorString()`，经 `IDocument::save(QString *errorMessage)` 交给调用方；失败路径只弹一次可读提示。另把 `saveAsTo()` 的 `selectedFiles().first()` 改为 `.value(0)`，避免空选择越界。2026-12-09 在模拟器 `127.0.0.1:15557` 上用 D16 HAP `3A2F84BC…` 同一会话连续复测：单个可读错误框、关闭后无重复、失败后编辑（标题 `*`）；同轮经 `File > Save as to App Storage...` 的应用自身 `Save File` 对话框另存成功，文件落盘 `/data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch`（3,574 字节，SHA-256 `f9c4f36c…`）。
+- **批量保存路径**：`SaveDocumentsDialog` 汇总提示仍为 `Could not save some files`；格式层额外弹框已移除，但汇总提示未改。本次设备复测只覆盖单文件保存，批量路径未单独触发。
+- **材料初稿提交复核**：`docs/STORE_LISTING_DRAFT.md` 与 `docs/OPEN_SOURCE_NOTICES.md` 作为 D16 初稿随 PR 提交组长复核，内容未做未经确认的改动。
+- **验收表同步**：A8 行追加 D16 设备复测结果与证据；缺陷表 C-D4-01 状态改为「已修复（D16 设备复测通过）」。
+
+### 结论边界
+
+- **C-D4-01 已修复并通过设备复测**：D14 冻结的四项判据（单次可读提示、无重复、可编辑、可另存）均满足，证据见 `docs/evidence/c-d16/d16-a8-retest.log`。
+- **A8 仍为部分通过**：重复弹框已解决，但「写入/关闭失败分支」（磁盘满、目标被替换）仍未构造。
+- **C-D4-02 未修复**：缺库符号仅写日志，属另一项缺陷，不在 D16 文件阻断范围。
+- **A1 / A3 / C2**：仍受应用存储另存确认路径与证据缺口影响，本轮未改代码。
+- **验证**：桌面 `desktop-and-stage` CI 通过（run 48216939625）；设备复测在 `127.0.0.1:15557`（HarmonyOS 7.0.0.107 / API 26 / x86_64 / 2in1）完成，HAP SHA-256 `3A2F84BC42ACE489DE891083746448D7DEAC5C853B8B48DCB4FE3DD85E49C2E7`。

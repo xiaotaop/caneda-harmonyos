@@ -36,7 +36,7 @@
 | A5 | 另存为 | 另存到不同路径，打开新文件 | 新文件可独立打开 | **通过**（D3 包 + D5 final HAP，D7 复测） | D3 包：另存后新文件出现在系统选择器并可独立打开（[04-save-as-dialog](evidence/c-d3/04-save-as-dialog.jpeg) · [07-open-dialog-saved-file](evidence/c-d3/07-open-dialog-saved-file.jpeg)）。D5 final HAP `e18dea27…`：`File > Save as...` 走系统保存对话框写入共享位置，`File > Save as to App Storage...` 写入应用私有目录并可重开。D7 在同一 HAP 上另存 `rc-lowpass-d7-save.xsch`（3575 字节），退出重启后从应用存储重新打开，SHA-256 `c1f46aeb…` 不变；**安装后重跑**：在 15:59 已核对安装的同一 `:5555` 实例上、安装之后于 17:34 另存 `diode-rectifier.xsch`（4375 字节），重启后哈希恒为 `c38acf1c…`。[另存对话框](evidence/c-d7/d7-02-saveas-dialog.png) · [重开结果](evidence/c-d7/d7-10-reopened-saved-copy.png) · [安装后重跑结果](evidence/c-d7/d7-postinstall-reopened.png) · [运行日志](evidence/c-d7/d7-postinstall-run.log) · [D7 记录 §2/§2.1](MEMBER_C_D7_SAVE_RESTART_REGRESSION.md) · [D5 记录 §4](MEMBER_C_D5_SAMPLES_ACCEPTANCE.md) |
 | A6 | 只读/无权限路径 | 保存到不可写路径 | 有明确失败提示，应用不崩溃 | **通过** | D4：对包内只读路径保存弹出 `Cannot save document!`，关闭后进程存活；重复空框问题见 A8。D11 复测（D10 包 `A2431C30…`）：打开包内 RC 样例执行 `File > Save` 仍弹 `Error / Cannot save document!`，PID 19988 未重启。[D11 只读保存失败](evidence/c-d11/d11-a6-readonly-error.png) · [D4 只读保存失败](evidence/c-d4/a6-save-readonly.jpeg) · [D11 记录](MEMBER_C_D11_SAVE_FAILURE_CANCEL.md) §2 · [D4 记录](MEMBER_C_D4_WRITE_CANCEL_CORRUPT.md) |
 | A7 | 保存取消 | 在文件对话框中取消 | 文档保持未修改状态，无残留文件 | **通过**（D11 应用存储对话框） | D4 已验证取消系统保存对话框后标题、标签页与画布不变、不崩溃，但共享媒体目录对 shell 不可读，残留项未核验。D11 用应用存储对话框补上目录级核验：取消后标题仍为 `rc-lowpass.xsch`（无 `*`），私有目录 `…/files` 的列表与取消前逐行相同（`diff` 无输出），无残留文件。系统选择器的媒体目录残留仍不可读，这条限制保持不变。[另存对话框](evidence/c-d11/d11-a7-saveas-dialog.png) · [取消后](evidence/c-d11/d11-a7-after-cancel.png) · [列表对比](evidence/c-d11/d11-a7-listing-diff.log) · [D11 记录](MEMBER_C_D11_SAVE_FAILURE_CANCEL.md) §3 · [D4 记录](MEMBER_C_D4_WRITE_CANCEL_CORRUPT.md) |
-| A8 | 保存失败提示 | 构造写入失败（如磁盘满或路径失效） | 提示可读，可继续编辑 | **部分通过** | **已验证打开失败分支**：只读目标保存时 `QFile::open` 失败，首个 `Cannot save document!` 可读；关闭后又出现标题为文件路径、正文为空的重复错误框（C-D4-01）。D11 在同一包上复现该重复框，并确认失败后可继续操作并另存（**未做编辑，编辑恢复未单独验证**）：随后 `File > Save as to App Storage...` 写出 `rc-lowpass.xsch`（3575 字节，SHA-256 `c1f46aeb…`），进程未重启。**写入/关闭失败分支仍未验证**（需磁盘满或目标被替换），判据为提示可读、撤销栈不清空且文档仍标为已修改、原文件不被截断（承接 D2-8）。[重复空框](evidence/c-d11/d11-a8-duplicate-empty.png) · [失败后另存成功](evidence/c-d11/d11-a8-save-after-failure.png) · [D11 记录](MEMBER_C_D11_SAVE_FAILURE_CANCEL.md) §4 · [D4 记录](MEMBER_C_D4_WRITE_CANCEL_CORRUPT.md) |
+| A8 | 保存失败提示 | 构造写入失败（如磁盘满或路径失效） | 提示可读，可继续编辑 | **部分通过** | **已验证打开失败分支**：只读目标保存时 `QFile::open` 失败，首个 `Cannot save document!` 可读；关闭后又出现标题为文件路径、正文为空的重复错误框（C-D4-01）。D11 在同一包上复现该重复框，并确认失败后可继续操作并另存（**未做编辑，编辑恢复未单独验证**）：随后 `File > Save as to App Storage...` 写出 `rc-lowpass.xsch`（3575 字节，SHA-256 `c1f46aeb…`），进程未重启。**写入/关闭失败分支仍未验证**（需磁盘满或目标被替换），判据为提示可读、撤销栈不清空且文档仍标为已修改、原文件不被截断（承接 D2-8）。**D16 修复已设备复测**：移除 `FormatXmlSchematic::save()` / `FormatXmlSymbol::save()` 内部弹框，失败时回填 `QFile::errorString()`，由调用方只弹一次可读提示。2026-12-09 在 `127.0.0.1:15557` 上用 D16 HAP `3A2F84BC…` 复测（同一会话连续执行）：只出现 1 个 `Cannot save document: Permission denied`，关闭后无重复空框，失败后拖动 R1（标题出现 `*`），并经 `File > Save as to App Storage...` 打开应用自身 Qt `Save File` 对话框（bundle `com.caneda.desktop`）另存成功、标题失去 `*`；文件落盘 `/data/app/el2/100/base/com.caneda.desktop/files/rc-lowpass.xsch`，3,574 字节，SHA-256 `f9c4f36c…`（与未编辑副本 `c1f46aeb…` 不同，说明编辑已落盘）。**批量保存路径**的汇总提示仍为 `Could not save some files`；本次格式层改动移除了原先文件打开失败时的额外弹框，但汇总提示本身未改，本次未单独复测，不纳入「具体系统错误」结论。**C-D4-01 已修复**；A8 整体仍为部分通过，因写入/关闭失败分支未构造。[D16 复测记录](evidence/c-d16/d16-a8-retest.log) · [单框](evidence/c-d16/d16-02-save-failure-single-dialog.jpeg) · [关闭后无重复并显示编辑 `*`](evidence/c-d16/d16-03-after-dismiss-no-duplicate.jpeg) · [应用存储另存对话框](evidence/c-d16/d16-07-appstorage-save-dialog.jpeg) · [另存完成](evidence/c-d16/d16-08-appstorage-save-completed.jpeg) · [文件核验](evidence/c-d16/d16-09-appstorage-file-check.log) · [重复空框（历史）](evidence/c-d11/d11-a8-duplicate-empty.png) · [失败后另存成功（历史）](evidence/c-d11/d11-a8-save-after-failure.png) · [D11 记录](MEMBER_C_D11_SAVE_FAILURE_CANCEL.md) §4 · [D4 记录](MEMBER_C_D4_WRITE_CANCEL_CORRUPT.md) · [D16 修复记录](MEMBER_C_D16_FILE_FIX_MATERIALS.md) |
 
 ## B. 损坏与异常输入
 
@@ -130,7 +130,7 @@ D4 完成了 A4、A6、A7、A8、B1–B7 与 D4 的模拟器实测。此后 D8�
 - 保存中断后的文件完整性，以及系统选择器目标目录的字节级/残留文件校验（媒体目录对 shell 不可读）。
 - C2（RC 样例编辑）、C6（仿真失败后恢复）。
 - C5 的纹波判定：基准与容差待确认。
-- A8 的写入/关闭失败分支；A8 重复空错误框（C-D4-01）与 B6 缺库无界面提示（C-D4-02）需修复后复测。
+- A8 的写入/关闭失败分支；A8 重复空错误框（C-D4-01）已于 D16 修复并通过设备复测；B6 缺库无界面提示（C-D4-02）仍待修复。
 - D1 的干净安装（需先卸载），计划 D15 候选包阶段执行。
 
 已由后续轮次覆盖、不再列入：D6 示例入口与资源路径（D8）、C3 完整 RC 流程（D9-b）、C4 整流样例打开与 C5 三点电压（D10）、B7 实际网表生成与悬空节点跳过（D10）、A7 应用存储对话框的目录级残留核验（D11）。
@@ -141,7 +141,7 @@ D4 完成了 A4、A6、A7、A8、B1–B7 与 D4 的模拟器实测。此后 D8�
 
 | # | 日期 | 用例 | 现象 | 严重度 | 负责人 | 状态 |
 |---|---|---|---|---|---|---|
-| C-D4-01 | 2026-11-27 | A8 | 保存失败首个提示关闭后，再次弹出标题为文件路径、正文为空的错误框；`FormatXmlSchematic::save()` 失败时未回填 `errorMessage` | 中 | 成员 C（组长协助） | 待修复 |
+| C-D4-01 | 2026-11-27 | A8 | 保存失败首个提示关闭后，再次弹出标题为文件路径、正文为空的错误框；`FormatXmlSchematic::save()` 失败时未回填 `errorMessage` | 中 | 成员 C（组长协助） | **已修复（D16 设备复测通过）** |
 | C-D4-02 | 2026-11-27 | B6 | 缺失库元件仅写日志并被跳过，界面无缺库提示 | 中 | 成员 C（成员 A 协助） | 待修复 |
 
 静态审查另有 5 项待复核发现（R1–R5），见 `docs/MEMBER_C_D2_WRITE_REOPEN.md` §4。均未在 HAP 内复现，确认后再进入本表。

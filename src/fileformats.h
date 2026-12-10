@@ -58,7 +58,7 @@ namespace Caneda
     public:
         explicit FormatXmlSchematic(SchematicDocument *document = nullptr);
 
-        bool save() const;
+        bool save(QString *errorMessage = nullptr) const;
         bool load() const;
 
     private:
@@ -99,7 +99,7 @@ namespace Caneda
         explicit FormatXmlSymbol(SymbolDocument *document = nullptr);
         explicit FormatXmlSymbol(ComponentData *component, QObject *parent = nullptr);
 
-        bool save() const;
+        bool save(QString *errorMessage = nullptr) const;
         bool load() const;
 
     private:
