@@ -44,23 +44,24 @@
 | `src/fileformats.cpp` | `loadComponents()` 先查 `LibraryManager::componentData()`；查不到时不再创建空 `Component`，而是用 `readPreservedComponent()` 逐项读入并挂到场景的保留列表 |
 | `src/fileformats.cpp` | `saveComponents()` 在真实元件之后按原值写回保留的缺库元件（`writePreservedComponent()`），属性全部按 `name/value/visible` 原样输出 |
 | `src/fileformats.cpp` | `loadFromText()` 解析成功后，若保留列表非空，弹出一次 `Missing symbols` 警告，列出缺失的元件与库；其余元件照常进入场景 |
+| `src/graphicsscene.cpp` | `componentLabelSuffix()` 同时扫描保留元件的 `label`，把它们的位号纳入自动编号；缺库 V1 存在时，新放置的电压源得到 V2，不会重复 V1 |
 
-保留数据与用户编辑解耦：删除 R1 只移除场景中的 R1，不会触碰保留列表；保存时再把 V1 原始数据写回。缺库元件不再进入场景，也不会进入网表。
+保留数据与用户编辑解耦：删除 R1 只移除场景中的 R1，不会触碰保留列表；保存时再把 V1 原始数据写回。缺库元件不进入场景，但其位号仍占用；恢复库后两个元件不会生成重名 SPICE 元件。
 
 ### 2.2 回归检查脚本
 
-新增 `tests/files/check_missing_library_preserve.py`：不依赖 Caneda 构建，直接比较修复前后两份 XML，断言缺库元件的 `pos`、`transform`、`label` 和全部属性一致，并可断言被删除的元件已消失。CI 的桌面构建步骤不运行该脚本，但可在任意环境手工复算。
+新增 `tests/files/check_missing_library_preserve.py`：不依赖 Caneda 构建，直接比较修复前后两份 XML，断言缺库元件的 `pos`、`transform`、`label` 和全部属性一致，并检查保存结果中不存在重复位号；也可断言被删除的元件已消失。CI 的桌面构建步骤不运行该脚本，但可在任意环境手工复算。
 
 ## 3. 修复包与复测
 
 | 项目 | 值 |
 |---|---|
 | 文件 | `entry-default-unsigned.hap` |
-| 大小 | 41,532,273 字节 |
-| SHA-256 | `86B02F95300EB10333CFCFC3D512CDC47E470EAE0C6B5DF31E31A93BC39BB2B8` |
-| 源码 | 本分支，基于 `main` `c98224b9`；改动仅 `src/fileformats.cpp`、`src/graphicsscene.h` 与新增检查脚本 |
+| 大小 | 41,533,505 字节 |
+| SHA-256 | `BC457C84A990ADEB90AFECD2D85BA48BE899109240A101F55F04BA9978504076` |
+| 源码 | 本分支，基于 `main` `c98224b9`；改动 `src/fileformats.cpp`、`src/graphicsscene.h`、`src/graphicsscene.cpp` 与新增检查脚本 |
 | 构建 | `platform/harmonyos/build_caneda_hap.ps1`（Qt for HarmonyOS x86_64 + Qwt + ngspice stage） |
-| 安装 | `hdc -t 127.0.0.1:15557 install -r <hap>` → `install bundle successfully.`，`updateTime=1796885511397` |
+| 安装 | `hdc -t 127.0.0.1:15557 install <hap>` → `install bundle successfully.`，`updateTime=1796891605220` |
 | 测试样例 | 包内 `samples/b6-missing-library.xsch`（由 `tests/files/corrupt/missing-library.xsch` 复制，仅用于本轮复测包；正式发布包不包含负例样例） |
 
 复测步骤与结果：
@@ -72,10 +73,14 @@
 | 在副本上删除 R1 后 `Ctrl+S` | 标题由 `*` 恢复为无修改标记；文件 2,798 字节，R1 消失，V1 数据不变 | [删除后](evidence/c-b6/b6-07-after-delete.jpeg) · [保存后](evidence/c-b6/b6-08-after-save.jpeg) · [保存后 XML](evidence/c-b6/b6-after-save.xsch) |
 | 关闭后从应用存储重新打开保存结果 | 再次提示缺库；关闭提示后 R1 不再出现，C1、Sim1 正常，标题无 `*` | [重开提示](evidence/c-b6/b6-10-reopen-warning.jpeg) · [重开后画布](evidence/c-b6/b6-11-reopen-verified.jpeg) |
 | 抽测正常图纸 | 打开 `rc-lowpass.xsch`，`Ctrl+S` 后重开，R1/C1/V1/Sim1 与参数完整，文件 SHA-256 仍为 `f9c4f36c…` | [正常图纸打开](evidence/c-b6/b6-12-rc-open.jpeg) · [保存重开](evidence/c-b6/b6-13-rc-reopen.jpeg) · [保存后 XML](evidence/c-b6/b6-rc-after-save.xsch) |
+| 在缺库副本上新增可用电压源 | Quick Insert 放置 `Voltage Source`，新元件自动编号为 **V2**（`Vdc=5`）；缺库 V1 仍为 V1 | [新电压源 V2](evidence/c-b6/b6-designator-14-v2.jpeg) · [保存后画面](evidence/c-b6/b6-designator-16-saved2.jpeg) |
+| 保存两电压源结果 | 文件 4,301 字节，包含 `Voltage Source / Sources / V2` 与 `Voltage Source Pulse / MissingLib / V1`，无重复位号 | [两电压源 XML](evidence/c-b6/b6-two-sources.xsch) · [检查输出](evidence/c-b6/b6-check-two-sources.log) |
+| 恢复库后重开 | 在临时测试包中加入 `MissingLib` 与两电压源样例后重开，V1、V2 均解析并显示，位号分别为 V1、V2 | [恢复库重开](evidence/c-b6/b6-restored-library-open.jpeg) |
 
 XML 逐字段核对（`check_missing_library_preserve.py`）：
 
 ```
+labels in saved file: V2, R1, C1, Sim1, V1
 kept component: Voltage Source Pulse / MissingLib
   pos=80,220 transform=1,0,0,1,0,0 label=V1
   properties=8: label=V1, V1=0, V2=5, td=1m, tr=1u, tf=1u, PW=20m, per=40m
@@ -84,12 +89,26 @@ PASS: unresolved component preserved across save
 
 - 另存结果：`docs/evidence/c-b6/b6-check-saveas.log`（`PASS`）
 - 删除 R1 后保存结果：`docs/evidence/c-b6/b6-check-after-save.log`（`PASS`）
-- 原始样例 SHA-256 `c78b8b7c…`，另存后 `f68802b9…`，删除 R1 后保存 `13e8a4f2…`，详见 `docs/evidence/c-b6/b6-env-hashes.log`。
+- 两电压源结果：`docs/evidence/c-b6/b6-check-two-sources.log`（`PASS`，标签 `V2, R1, C1, Sim1, V1`，无重复）
+- 原始样例 SHA-256 `c78b8b7c…`，另存后 `f68802b9…`，删除 R1 后保存 `13e8a4f2…`，两电压源保存 `b2ff2d1b…`，详见 `docs/evidence/c-b6/b6-env-hashes.log`。
+
+### 3.1 恢复库重开测试包
+
+为验证“恢复原库后重开”，另建一个临时测试包（不入正式候选）：
+
+| 项目 | 值 |
+|---|---|
+| 文件 | `caneda-b6-restored-library-retest-x86_64.hap` |
+| 大小 / SHA-256 | 41,542,487 字节 / `FA4EDCE113E03FB64881ABADF8EAEB0BFB99D185C007D5F93491BB5F7AE4D01F` |
+| 与候选差异 | 仅测试用：加入 `components/missinglib` 库（库名 `MissingLib`，含 `Voltage Source Pulse`）、在默认库列表中加载该目录、加入 `samples/b6-two-sources.xsch` |
+| 结果 | 卸载重装后打开两电压源样例，V1、V2 均正常解析显示，无缺库提示 |
 
 ## 4. 结论边界
 
-- **B6 修复通过设备复测**：缺库提示、未编辑元件数据保留、保存/另存/重开三条路径均验证；正常图纸保存重开抽测通过。
+- **B6 修复通过设备复测**：缺库提示、未编辑元件数据保留、保存/另存/重开三条路径均验证；新增元件位号避让与恢复库重开通过；正常图纸保存重开抽测通过。
+- **位号避让范围**：只在放置新元件时把保留元件的标签纳入 `componentLabelSuffix()`；用户手工改标签仍可能出现重名，属既有行为，不在本工单范围。
 - **另存成功后重开同一缺库图纸会再次提示**：`saveAsTo()` 保存成功后调用 `open(fileName)` 重新加载，因此缺库警告会再出现一次；这是显式提示，不影响保存结果。
-- **本轮候选包含负例样例**：为了让模拟器能在无共享可写目录、shell 无法写入应用沙箱的条件下打开缺库图纸，复测包把 `missing-library.xsch` 放在 `samples/`；正式发布包应从 `tests/files/samples` 之外构建，不随包下发该负例。
+- **候选包含负例样例**：为了让模拟器能在无共享可写目录、shell 无法写入应用沙箱的条件下打开缺库图纸，复测包把 `missing-library.xsch` 放在 `samples/`；正式发布包应从 `tests/files/samples` 之外构建，不随包下发该负例。
+- **恢复库重开使用独立临时包**：`MissingLib` 与两电压源样例只存在于 §3.1 的测试包，不进入候选与正式发布包。
 - **未覆盖**：网表中缺库元件仍被跳过（与修复前一致）；缺库元件无法在画布上定位或编辑，本轮不改变该交互；批量保存路径未单独触发。
 - 成员 A 的独立复测仍待进行；正式签名、AGC 上传与上架由组长完成。

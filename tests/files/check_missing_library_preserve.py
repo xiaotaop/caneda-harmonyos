@@ -83,6 +83,16 @@ def main():
     if label != expected_label:
         failures.append("label changed: %r -> %r" % (expected_label, label))
 
+    labels = []
+    for component in components(args.after):
+        value = properties(component).get("label", (None, None))[0]
+        if value:
+            labels.append(value)
+    duplicates = sorted({value for value in labels if labels.count(value) > 1})
+    if duplicates:
+        failures.append("duplicate designators: %s" % ", ".join(duplicates))
+
+    print("labels in saved file: %s" % ", ".join(labels))
     print("kept component: %s / %s" % (args.kept, args.library))
     print("  pos=%s transform=%s label=%s" %
           (after.get("pos"), after.get("transform"), label))
