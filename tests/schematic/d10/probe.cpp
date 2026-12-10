@@ -4,14 +4,14 @@
 #include <QtWidgets>
 
 namespace {
-QString exercisePopup(QMenu *popup, bool keyboard)
+QString exercisePopup(QMenu *popup, bool keyboard, bool cancel)
 {
     auto *search = popup->findChild<QLineEdit *>();
     auto *tree = popup->findChild<QTreeView *>();
     if (!search || !tree || !search->hasFocus())
         return "Quick Insert did not open with the search field focused";
 
-    if (!keyboard) {
+    if (!keyboard && !cancel) {
         for (const QString &query : {QString("zzznomatch"), QString("^Components$")}) {
             QTest::keyClicks(search, query);
             QTest::keyClick(search, Qt::Key_Down);
@@ -30,8 +30,9 @@ QString exercisePopup(QMenu *popup, bool keyboard)
         if (!tree->hasFocus() || tree->currentIndex().data() != "Resistor")
             return "Down did not focus the matching component";
     }
-    QTest::keyClick(keyboard ? static_cast<QWidget *>(search) : tree, Qt::Key_Return);
-    return popup->isVisible() ? QString("Enter did not dismiss a valid selection") : QString();
+    QWidget *focused = keyboard ? static_cast<QWidget *>(search) : tree;
+    QTest::keyClick(focused, cancel ? Qt::Key_Escape : Qt::Key_Return);
+    return popup->isVisible() ? QString("Quick Insert stayed open after Esc or Enter") : QString();
 }
 
 QString run()
@@ -60,7 +61,7 @@ QString run()
     if (!quickInsert || quickInsert->shortcut() != QKeySequence("I"))
         return "Quick Insert menu action or default shortcut missing";
 
-    for (bool keyboard : {true, false}) {
+    auto openQuickInsert = [&](bool keyboard, bool cancel) -> QString {
         QString result = "Quick Insert did not open";
         // Both entry points run QMenu::exec(), so type while its event loop is active.
         QTimer timer;
@@ -68,7 +69,7 @@ QString run()
         QObject::connect(&timer, &QTimer::timeout, [&] {
             auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget());
             if (popup) {
-                result = exercisePopup(popup, keyboard);
+                result = exercisePopup(popup, keyboard, cancel);
                 if (popup->isVisible()) popup->close();
             }
         });
@@ -83,9 +84,30 @@ QString run()
             QTest::mouseClick(toolsMenu, Qt::LeftButton, {},
                               toolsMenu->actionGeometry(quickInsert).center());
         }
-        if (!result.isEmpty()) return result;
         QApplication::processEvents();
+        return result;
+    };
 
+    auto componentCount = [&] {
+        int count = 0;
+        for (auto *item : canvas->scene()->items())
+            if (item->type() == Caneda::GraphicsItem::ComponentType) ++count;
+        return count;
+    };
+    const QPoint empty = canvas->viewport()->mapTo(window, canvas->mapFromScene(QPointF(0, 60)));
+    QTest::mouseClick(window->windowHandle(), Qt::LeftButton, {}, empty);
+    for (bool keyboard : {true, false}) {
+        const int before = componentCount();
+        QString result = openQuickInsert(keyboard, true);
+        if (!result.isEmpty()) return result;
+        if (QApplication::activePopupWidget() || !canvas->hasFocus())
+            return "Cancel did not restore canvas focus";
+        QTest::mouseClick(window->windowHandle(), Qt::LeftButton, {}, empty);
+        if (componentCount() != before) return "Cancel left a component pending placement";
+        qInfo() << (keyboard ? "shortcut / search" : "menu / results") << "cancelled; canvas focused; components" << before;
+
+        result = openQuickInsert(keyboard, false);
+        if (!result.isEmpty()) return result;
         const QPointF target(keyboard ? -40 : 40, 0);
         const QPoint hit = canvas->mapFromScene(target);
         if (!canvas->viewport()->rect().contains(hit)) return "Placement outside viewport";
