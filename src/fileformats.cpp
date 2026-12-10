@@ -44,6 +44,94 @@
 
 namespace Caneda
 {
+    namespace
+    {
+        //! \brief Reads a properties element keeping every property verbatim.
+        void readPreservedProperties(Caneda::XmlReader *reader,
+                                     PreservedComponent *component)
+        {
+            Q_ASSERT(reader->isStartElement() && reader->name() == "properties");
+
+            component->hasProperties = true;
+            component->propertiesPos = reader->readPointAttribute("pos");
+
+            while(!reader->atEnd()) {
+                reader->readNext();
+
+                if(reader->isEndElement()) {
+                    break;
+                }
+
+                if(reader->isStartElement()) {
+                    if(reader->name() == "property") {
+                        PreservedProperty property;
+                        QXmlStreamAttributes attributes = reader->attributes();
+                        property.name = attributes.value("name").toString();
+                        property.value = attributes.value("value").toString();
+                        property.visible = attributes.value("visible") == "true";
+                        component->properties << property;
+                        reader->readUnknownElement();
+                    }
+                    else {
+                        reader->readUnknownElement();
+                    }
+                }
+            }
+        }
+
+        //! \brief Reads a component element whose symbol could not be resolved.
+        void readPreservedComponent(Caneda::XmlReader *reader,
+                                    PreservedComponent *component)
+        {
+            Q_ASSERT(reader->isStartElement() && reader->name() == "component");
+
+            component->pos = reader->readPointAttribute("pos");
+            component->transform = reader->readTransformAttribute("transform");
+
+            while(!reader->atEnd()) {
+                reader->readNext();
+
+                if(reader->isEndElement()) {
+                    break;
+                }
+
+                if(reader->isStartElement()) {
+                    if(reader->name() == "properties") {
+                        readPreservedProperties(reader, component);
+                    }
+                    else {
+                        reader->readUnknownElement();
+                    }
+                }
+            }
+        }
+
+        //! \brief Writes back a preserved component without touching its data.
+        void writePreservedComponent(Caneda::XmlWriter *writer,
+                                     const PreservedComponent &component)
+        {
+            writer->writeStartElement("component");
+            writer->writeAttribute("name", component.name);
+            writer->writeAttribute("library", component.library);
+            writer->writePointAttribute(component.pos, "pos");
+            writer->writeTransformAttribute(component.transform);
+
+            if(component.hasProperties) {
+                writer->writeStartElement("properties");
+                writer->writePointAttribute(component.propertiesPos, "pos");
+                foreach(const PreservedProperty &property, component.properties) {
+                    writer->writeEmptyElement("property");
+                    writer->writeAttribute("name", property.name);
+                    writer->writeAttribute("value", property.value);
+                    writer->writeAttribute("visible", Caneda::boolToString(property.visible));
+                }
+                writer->writeEndElement(); //</properties>
+            }
+
+            writer->writeEndElement(); //</component>
+        }
+    } // anonymous namespace
+
     /*************************************************************************
      *                         FormatXmlSchematic                            *
      *************************************************************************/
@@ -178,11 +266,16 @@ namespace Caneda
     {
         QList<QGraphicsItem*> items = graphicsScene()->items();
         QList<Component*> components = filterItems<Component>(items);
+        const QList<PreservedComponent> preserved =
+                graphicsScene()->preservedComponents();
 
-        if(!components.isEmpty()) {
+        if(!components.isEmpty() || !preserved.isEmpty()) {
             writer->writeStartElement("components");
             foreach(Component *c, components) {
                 c->saveData(writer);
+            }
+            foreach(const PreservedComponent &component, preserved) {
+                writePreservedComponent(writer, component);
             }
             writer->writeEndElement(); //</components>
         }
@@ -319,6 +412,28 @@ namespace Caneda
         }
 
         delete reader;
+
+        GraphicsScene *scene = graphicsScene();
+        if(scene && !scene->preservedComponents().isEmpty()) {
+            QStringList missing;
+            foreach(const PreservedComponent &component, scene->preservedComponents()) {
+                if(component.libraryMissing) {
+                    missing << QObject::tr("%1 (library %2 was not found)")
+                                   .arg(component.name, component.library);
+                }
+                else {
+                    missing << QObject::tr("%1 (symbol not found in library %2)")
+                                   .arg(component.name, component.library);
+                }
+            }
+
+            QMessageBox::warning(nullptr, QObject::tr("Missing symbols"),
+                    QObject::tr("The following components could not be loaded:\n\n%1\n\n"
+                                "The rest of the schematic is available. If you save it, "
+                                "the data of these components is kept unchanged.")
+                            .arg(missing.join("\n")));
+        }
+
         return true;
     }
 
@@ -344,10 +459,36 @@ namespace Caneda
 
             if(reader->isStartElement()) {
                 if(reader->name() == "component") {
-                    Component *component = new Component();
-                    component->loadData(reader);
-                    scene->addItem(component);
-                    scene->connectItems(component);
+                    const QString componentName =
+                            reader->attributes().value("name").toString();
+                    const QString libraryName =
+                            reader->attributes().value("library").toString();
+
+                    ComponentDataPtr data = LibraryManager::instance()->componentData(
+                                componentName, libraryName);
+
+                    if(data.constData()) {
+                        Component *component = new Component();
+                        component->loadData(reader);
+                        scene->addItem(component);
+                        scene->connectItems(component);
+                    }
+                    else {
+                        // Keep the complete component data so a later save
+                        // does not drop fields of an item the user did not
+                        // edit. The item itself is not added to the scene.
+                        PreservedComponent component;
+                        component.name = componentName;
+                        component.library = libraryName;
+                        component.libraryMissing =
+                                LibraryManager::instance()->library(libraryName) == nullptr;
+                        readPreservedComponent(reader, &component);
+                        scene->addPreservedComponent(component);
+
+                        qWarning() << "Warning: Found unknown element"
+                                   << componentName << "in library" << libraryName
+                                   << ", keeping it for saving...";
+                    }
                 }
                 else {
                     qWarning() << "Error: Found unknown component type" << reader->name().toString();

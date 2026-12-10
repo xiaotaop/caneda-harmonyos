@@ -1748,6 +1748,25 @@ namespace Caneda
             }
         }
 
+        // Components whose library was missing are not scene items, but the
+        // labels they keep for saving still occupy designators. Reserve them
+        // so a newly placed component does not reuse the same label (for
+        // example a second V1) and create duplicate SPICE nodes once the
+        // library is available again.
+        foreach(const PreservedComponent &preserved, m_preservedComponents) {
+            foreach(const PreservedProperty &property, preserved.properties) {
+                if(property.name != "label" || !property.value.startsWith(prefix)) {
+                    continue;
+                }
+
+                bool ok;
+                int suffix = property.value.mid(prefix.length()).toInt(&ok);
+                if(ok) {
+                    max = qMax(max, suffix+1);
+                }
+            }
+        }
+
         return max;
     }
 

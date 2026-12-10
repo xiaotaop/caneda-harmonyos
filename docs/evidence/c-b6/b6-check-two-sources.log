@@ -1,0 +1,5 @@
+labels in saved file: V2, R1, C1, Sim1, V1
+kept component: Voltage Source Pulse / MissingLib
+  pos=80,220 transform=1,0,0,1,0,0 label=V1
+  properties=8: label=V1, V1=0, V2=5, td=1m, tr=1u, tf=1u, PW=20m, per=40m
+PASS: unresolved component preserved across save
