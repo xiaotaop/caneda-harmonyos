@@ -27,6 +27,8 @@
 #include <QGraphicsItem>
 #include <QGraphicsScene>
 #include <QList>
+#include <QPointF>
+#include <QTransform>
 
 #include <QtPrintSupport/QPrinter>
 
@@ -40,6 +42,37 @@ namespace Caneda
     class GraphicsItem;
     class Painting;
     class Wire;
+
+    /*!
+     * \brief A component property kept verbatim for a missing library item.
+     */
+    struct PreservedProperty
+    {
+        QString name;
+        QString value;
+        bool visible;
+    };
+
+    /*!
+     * \brief Data of a component whose symbol or library could not be resolved.
+     *
+     * Missing components are not added to the scene, but their data is kept
+     * here so saving the schematic does not drop fields the user never
+     * edited.
+     */
+    struct PreservedComponent
+    {
+        QString name;
+        QString library;
+        QPointF pos;
+        QTransform transform;
+        bool hasProperties = false;
+        QPointF propertiesPos;
+        QList<PreservedProperty> properties;
+        //! True when the whole library is unknown, false when only the symbol
+        //! is missing from an otherwise available library.
+        bool libraryMissing = false;
+    };
 
     /*!
      * \brief This class provides a canvas for managing graphics elements
@@ -116,6 +149,11 @@ namespace Caneda
         // Spice/electric related scene properties
         PropertyGroup* properties() { return m_properties; }
         void addProperty(Property property);
+
+        // Components whose library/symbol could not be resolved on load
+        void addPreservedComponent(const PreservedComponent &component) { m_preservedComponents << component; }
+        QList<PreservedComponent> preservedComponents() const { return m_preservedComponents; }
+        void clearPreservedComponents() { m_preservedComponents.clear(); }
 
     Q_SIGNALS:
         //! \brief This signal is emitted whenever the undostack enters or leaves the clean state.
@@ -270,6 +308,9 @@ namespace Caneda
 
         //! \brief Spice/electric related scene properties
         PropertyGroup *m_properties;
+
+        //! \brief Components skipped on load because their library/symbol is missing
+        QList<PreservedComponent> m_preservedComponents;
     };
 
 } // namespace Caneda

@@ -46,8 +46,8 @@
 | B2 | 截断 XML | 打开写到一半的 `.xsch` | 报错并安全返回 | **通过** | 显示 `Premature end of document.`，应用未崩溃。[截断 XML 错误](evidence/c-d4/b2-truncated.jpeg) |
 | B3 | 非法根元素 | 根元素不是 `caneda` | 提示"不是 Caneda 文件" | **通过** | 显示 `Not a caneda file or probably malformatted file`。[非法根元素错误](evidence/c-d4/b3-wrong-root.jpeg) |
 | B4 | 版本过高 | `version` 高于 0.4.0 | 拒绝打开并提示 | **通过** | 2026-11-28 补测：`io.qt.appArgsJson` 日志明确指向 `future-version.xsch`，界面显示 `Xml parse error / Not a caneda file or probably malformatted file`，进程 PID 6859 保持存活。[截图](evidence/c-d5/b4-future-version-d5.jpeg) · [日志](evidence/c-d5/b4-future-version-d5-hilog.log) · [D5 记录](MEMBER_C_D5_SAMPLES_ACCEPTANCE.md) |
-| B5 | 未知元件 | 引用库中不存在的元件名 | 跳过该元件并告警，其余正常 | **通过** | 跳过 `NoSuchPart`，其余 `V1/R1/C1/Sim1` 正常显示；持久化日志记录 `Warning: Found unknown element "NoSuchPart" , skipping...`。[工程仍打开](evidence/c-d4/b5-unknown-component.jpeg) · [持久化日志](evidence/c-d4/b5-b6-b7-persist-hilog.log) |
-| B6 | 缺库符号 | 库路径不可达 | 有明确提示，不崩溃 | **部分通过** | 缺失 `MissingLib` 中的 `Voltage Source Pulse` 被跳过，其余元件正常显示且不崩溃；但界面无提示，仅日志告警。已登记 C-D4-02。[工程仍打开](evidence/c-d4/b6-missing-library.jpeg) · [持久化日志](evidence/c-d4/b5-b6-b7-persist-hilog.log) · [D4 记录](MEMBER_C_D4_WRITE_CANCEL_CORRUPT.md) |
+| B5 | 未知元件 | 引用库中不存在的元件名 | 跳过该元件并告警，其余正常 | **通过** | 跳过 `NoSuchPart`，其余 `V1/R1/C1/Sim1` 正常显示；持久化日志记录 `Warning: Found unknown element "NoSuchPart" , skipping...`。D17 起与 B6 共用缺符号提示，打开时弹出 `Missing symbols`，该元件数据在保存时原样保留。[工程仍打开](evidence/c-d4/b5-unknown-component.jpeg) · [持久化日志](evidence/c-d4/b5-b6-b7-persist-hilog.log) |
+| B6 | 缺库符号 | 库路径不可达 | 有明确提示，不崩溃；未编辑的缺库元件保存后数据不丢失 | **通过**（D17 修复包） | 打开时弹出 `Missing symbols`，说明 `Voltage Source Pulse (library MissingLib was not found)`，其余元件正常显示；删除 R1 后保存/另存，V1 的符号名、库引用、标签与 `V1/V2/td/tr/tf/PW/per` 七项参数全部保留；重开正常。[警告](evidence/c-b6/b6-01-warning.jpeg) · [保存后 XML](evidence/c-b6/b6-after-save.xsch) · [重开](evidence/c-b6/b6-11-reopen-verified.jpeg) · [D17 记录](MEMBER_C_D17_B6_MISSING_LIBRARY.md) |
 | B7 | 悬空连线 | 打开含未连接引脚的工程 | 正常打开，网表跳过未连接节点 | **通过**（D10 包） | D4 时因缺仿真后端被 `Missing simulator backend...` 拦截；D10 在带包内 ngspice 的包上重跑：工程打开、悬空线段可见，`Tools > Simulate` 完成，网表只有 `CC1/RR1/VV1`，悬空线段未生成节点。[打开](evidence/c-d10/d10-b7-dangling-wire.png) · [仿真完成](evidence/c-d10/d10-b7-simulated.png) · [网表](evidence/c-d10/d10-b7-netlist.png) · [D10 记录](MEMBER_C_D10_RECTIFIER_CORRUPT.md) §4 |
 
 D10（2026-12-03）在带包内 ngspice 的 HAP `A2431C30…` 上重跑 B1–B7：B1/B2 均为 `Premature end of document.`，B3/B4 均为 `Not a caneda file or probably malformatted file`（B4 走 `checkVersion` 失败分支，提示与 B3 相同），B5/B6 打开后分别跳过未知元件与缺库符号，B7 改判通过。四类解析错误的截图存在逐字节相同的情况，逐用例的启动路径绑定见 [D10 路径对照日志](evidence/c-d10/d10-b-correlation.log)，完整结果见 [D10 记录](MEMBER_C_D10_RECTIFIER_CORRUPT.md) §4。
@@ -130,7 +130,7 @@ D4 完成了 A4、A6、A7、A8、B1–B7 与 D4 的模拟器实测。此后 D8�
 - 保存中断后的文件完整性，以及系统选择器目标目录的字节级/残留文件校验（媒体目录对 shell 不可读）。
 - C2（RC 样例编辑）、C6（仿真失败后恢复）。
 - C5 的纹波判定：基准与容差待确认。
-- A8 的写入/关闭失败分支；A8 重复空错误框（C-D4-01）已于 D16 修复并通过设备复测；B6 缺库无界面提示（C-D4-02）仍待修复。
+- A8 的写入/关闭失败分支；A8 重复空错误框（C-D4-01）已于 D16 修复并通过设备复测；B6 缺库提示与保存数据丢失（C-D4-02）已于 D17 修复并通过设备复测。
 - D1 的干净安装（需先卸载），计划 D15 候选包阶段执行。
 
 已由后续轮次覆盖、不再列入：D6 示例入口与资源路径（D8）、C3 完整 RC 流程（D9-b）、C4 整流样例打开与 C5 三点电压（D10）、B7 实际网表生成与悬空节点跳过（D10）、A7 应用存储对话框的目录级残留核验（D11）。
@@ -142,7 +142,7 @@ D4 完成了 A4、A6、A7、A8、B1–B7 与 D4 的模拟器实测。此后 D8�
 | # | 日期 | 用例 | 现象 | 严重度 | 负责人 | 状态 |
 |---|---|---|---|---|---|---|
 | C-D4-01 | 2026-11-27 | A8 | 保存失败首个提示关闭后，再次弹出标题为文件路径、正文为空的错误框；`FormatXmlSchematic::save()` 失败时未回填 `errorMessage` | 中 | 成员 C（组长协助） | **已修复（D16 设备复测通过）** |
-| C-D4-02 | 2026-11-27 | B6 | 缺失库元件仅写日志并被跳过，界面无缺库提示 | 中 | 成员 C（成员 A 协助） | 待修复 |
+| C-D4-02 | 2026-11-27 | B6 | 缺失库元件仅写日志并被跳过，界面无缺库提示；保存时会丢失该元件的名称、库、标签和参数 | 中 | 成员 C（成员 A 协助） | **已修复（D17 设备复测通过）** |
 
 静态审查另有 5 项待复核发现（R1–R5），见 `docs/MEMBER_C_D2_WRITE_REOPEN.md` §4。均未在 HAP 内复现，确认后再进入本表。
 
@@ -162,7 +162,7 @@ D4 完成了 A4、A6、A7、A8、B1–B7 与 D4 的模拟器实测。此后 D8�
 **需修复后复测**
 
 - A8 重复空错误框（C-D4-01）。
-- B6 缺库无界面提示（C-D4-02）。
+- ~~B6 缺库无界面提示（C-D4-02）。~~ 已于 D17 修复并通过设备复测，见 [D17 B6 记录](MEMBER_C_D17_B6_MISSING_LIBRARY.md)。
 
 **未执行**
 

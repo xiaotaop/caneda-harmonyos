@@ -1,0 +1,29 @@
+# B6 复测环境与文件哈希（2026-12-10）
+
+## 设备
+$ hdc -t 127.0.0.1:15557 shell param get const.product.model
+emulator 
+$ ... const.product.software.version
+emulator 7.0.0.107(SP8DEVC00E47R1P3) 
+$ ... const.ohos.apiversion
+26 
+$ ... const.product.cpu.abilist
+x86_64 
+
+## 候选 HAP
+size=41532273
+86b02f95300eb10333cfcfc3d512cdc47e470eaf0c6b5df31e31a93bc39bb2b8 */d/dsh_project/qt-harmonyos/b6-final-build/stage/entry/build/default/outputs/default/entry-default-unsigned.hap
+
+## XML 哈希
+c78b8b7c440197c82ff1f6c1efedc293af7be2f879b8d927b34c16c9851bec5a *tests/files/corrupt/missing-library.xsch
+c78b8b7c440197c82ff1f6c1efedc293af7be2f879b8d927b34c16c9851bec5a *docs/evidence/c-b6/b6-fresh-copy.xsch
+f68802b98169df0a19383893b0f51fc31e98e7943f182c0315f61280a5925be1 *docs/evidence/c-b6/b6-after-saveas.xsch
+13e8a4f2a3f2db6ab0cd5a04f55e494989a0af1efeba75b1b6c9f27a63f3da6f *docs/evidence/c-b6/b6-after-save.xsch
+f9c4f36c5bac66f749644c207cf795152ede489c316bf30e8b7450860e29c190 *docs/evidence/c-b6/b6-rc-after-save.xsch
+
+## 安装
+updateTime=1796885511397（最终修复包；bm dump -n com.caneda.desktop）
+
+## 旧候选包复现文件
+3ba5a8a320502c3a264d9d41da16ffac20a27963cf81c0f230264d17360bd3d7 *docs/evidence/c-b6/b6-old-after-save.xsch
+（旧候选包 27BFA52E… 保存后 V1 变为 name="" library=""，label=1，七项参数丢失）
