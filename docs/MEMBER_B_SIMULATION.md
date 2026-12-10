@@ -82,4 +82,6 @@ python3 tests/files/verify_samples.py --ngspice ngspice --keep rc-lowpass
 
 12/09 D16 修复截断 ASCII RAW 被绘成正常波形的问题，并回归 RC、整流、二进制 RAW 和交流复数波形。[D16 截断波形修复](MEMBER_B_D16.md)
 
+12/10 D17 已整理商店仿真文案、首发限制及统一候选包复验范围，并独立复算 D17 自建包的两套样例 RAW。[D17 仿真功能与限制](MEMBER_B_D17.md)
+
 参考 [ngspice 源码发布页](https://ngspice.sourceforge.io/download.html)、[ngspice Shared Library](https://ngspice.sourceforge.io/shared.html) 和 [Qt 5.15.16 鸿蒙移植说明](https://wiki.qt.io/Qt_for_HarmonyOS/Qt5.15.16_Open_Source_Release_for_HarmonyOS)。
