@@ -84,4 +84,6 @@ python3 tests/files/verify_samples.py --ngspice ngspice --keep rc-lowpass
 
 12/10 D17 已整理商店仿真文案、首发限制及统一候选包复验范围，并独立复算 D17 自建包的两套样例 RAW。[D17 仿真功能与限制](MEMBER_B_D17.md)
 
+12/11 D18 在 ARM64 预览包抽测两套波形和缺少瞬态配置后的恢复，并在最新主分支桌面版复验 ngspice 中断。[D18 波形与错误恢复](MEMBER_B_D18.md)
+
 参考 [ngspice 源码发布页](https://ngspice.sourceforge.io/download.html)、[ngspice Shared Library](https://ngspice.sourceforge.io/shared.html) 和 [Qt 5.15.16 鸿蒙移植说明](https://wiki.qt.io/Qt_for_HarmonyOS/Qt5.15.16_Open_Source_Release_for_HarmonyOS)。

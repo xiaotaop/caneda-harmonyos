@@ -1,0 +1,51 @@
+D18 ARM64 MateBook Pro / API 26 · 2026-12-11 Asia/Shanghai
+true
+emulator 7.0.0.107(SP8DEVC00E47R1P3)
+26
+aarch64
+[Info]App install path:caneda-1.0.0-arm64-v8a-preview-debug.hap msg:install bundle successfully.
+AppMod finish
+bundle updateTime=1796952729749
+
+rc
+97bf592eea9c9301fadd428404e0e10d1d6410b2f096311773dbb53bdab55c5c  -
+raw: docs/evidence/b-d18/arm-rc.raw.gz
+plot=Transient Analysis vars=3 points=719 t=[0, 0.007]
+columns: time, v(in), v(out)
+   time(s)  sample(s)   measured   expected      diff     tol  result
+  0.000500   0.000503   0.000000   0.000000  0.000000   0.003  PASS
+  0.002003   0.002003   3.164797   3.165195  0.000398   0.010  PASS
+  0.004003   0.004003   4.751636   4.751686  0.000050   0.010  PASS
+  0.006003   0.006003   4.966388   4.966394  0.000006   0.010  PASS
+  0.007000   0.007000   4.987601   4.987600  0.000001   0.010  PASS
+worst |diff| = 0.000398 V, 5/5 within tolerance
+
+diode
+10b02f11070bb0a5856e7b5384d93bdc4fb9c9e0b1dc02867838cb83a0991965  -
+raw: docs/evidence/b-d18/arm-diode.raw.gz
+plot=Transient Analysis vars=3 points=6008 t=[0, 0.06]
+columns: time, v(in), v(out)
+   time(s)  sample(s)   measured   expected      diff     tol  result
+  0.030000   0.030003   9.158440   9.064500  0.093940   0.300  PASS
+  0.040000   0.040003   8.965638   8.888400  0.077238   0.300  PASS
+  0.050000   0.050003   9.158440   9.064500  0.093940   0.300  PASS
+worst |diff| = 0.093940 V, 3/3 within tolerance
+
+retry
+e1416b05e1aa67dd4a14da0101f6ea47eba52bc554047ce709d24c5e23168eb2  -
+raw: docs/evidence/b-d18/arm-retry.raw.gz
+plot=Transient Analysis vars=3 points=719 t=[0, 0.007]
+columns: time, v(in), v(out)
+   time(s)  sample(s)   measured   expected      diff     tol  result
+  0.000500   0.000503   0.000000   0.000000  0.000000   0.003  PASS
+  0.002003   0.002003   3.164797   3.165195  0.000398   0.010  PASS
+  0.004003   0.004003   4.751636   4.751686  0.000050   0.010  PASS
+  0.006003   0.006003   4.966388   4.966394  0.000006   0.010  PASS
+  0.007000   0.007000   4.987601   4.987600  0.000001   0.010  PASS
+worst |diff| = 0.000398 V, 5/5 within tolerance
+
+Recovery vs initial ARM64 RC
+719 identical sampling times from 0 to 0.007 s
+v(in): max |OHOS - desktop| = 0 V
+v(out): max |OHOS - desktop| = 0 V
+PASS: both voltage traces match within 1e-09 V
