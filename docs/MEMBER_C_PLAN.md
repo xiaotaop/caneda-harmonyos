@@ -339,4 +339,4 @@ D18 计划项「复核材料与包内功能一致」。完整记录见 `docs/MEM
 
 - **材料已与已合并功能对齐**：C-D4-01、C-D4-02 不再作为已知限制；B6 修复在 x86 修复包上完成 PC 模拟器复测，主线已合并（#64）。
 - **D18 ARM64 Release APP 已核验包体**：`release`/`debug=false`、`2in1`、8 项权限，内嵌 HAP 含 #64 与 `Missing symbols`。重签名 APP `2A92BF9E…` 已通过华为 SDK 外层 APP 验签与 `release` / `app_gallery` Profile 核验，DevEco 日志 14:55:05 记录传输成功；未签名 APP `B4174E56…` 保留为取证基线。AGC 入库、合法性校验与 ARM64 运行复测待完成。`app.vendor` 可缺省，与 AGC 发布主体分开记录。
-- 未做正式签名、AGC 上传或材料终审；平板分发与 C5 纹波基准仍待确认。
+- 材料终审、平板分发范围和 C5 纹波验收基准仍待确认。
