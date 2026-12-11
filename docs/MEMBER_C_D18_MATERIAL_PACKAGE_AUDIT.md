@@ -55,13 +55,26 @@ x86_64 团队候选包内只有 `COPYING`（18,341 字节）与 `NGSPICE-COPYING
 
 **结论**：**ARM64 预览包的 Qt/Qwt/libc++ 许可证文本缺口已补齐**；x86_64 调试包仍未带，若 x86 包不作为上架包分发，可不阻塞上架，但需在交付说明中写明。另核对到 libc++ 的许可证是 **Legacy LLVM License（UIUC/NCSA BSD-like 或 MIT 双许可）**，不是原先清单写的 Apache-2.0 WITH LLVM-exception，已按包内 `HarmonyOS-Native-SDK-NOTICE.txt` 原文更正。
 
-## 5. 样例与资源一致性
+## 5. 功能与资源核对
+
+| 商店文案声明 | 包内证据 | 结论 |
+|---|---|---|
+| 绘制/编辑原理图，元件库随包分发 | `resources/resfile/share/caneda/libraries/**` 共 188 个条目；ARM64 `libcaneda.so` 含编辑动作字符串 | 一致 |
+| 内置 ngspice 仿真 | `libs/<abi>/libngspice.so` 随包；B 的 D17/D18 两套样例均完成仿真与 RAW 核对 | 一致 |
+| 波形、网表、仿真日志 | `libcaneda.so` 含 `Simulate`、`View circuit simulation`、`Show circuit netlist` 字符串 | 一致 |
+| 「帮助 → 示例电路」两套样例 | `samples/` 下两套 `.xsch`、`expected.json`、`README.md`；`libcaneda.so` 含 `Examples` 字符串 | 一致 |
+| 从应用存储打开 / 另存 | `libcaneda.so` 含 `Open from App Storage`、`App &Storage` 字符串 | 一致 |
+| 打印 | `module.json` 含 `PRINT` 权限；`libcaneda.so` 含 `Print` 字符串 | 一致 |
+| 缺库提示与保存保留（B6） | x86 B6 修复包含 `Missing symbols`；ARM64 预览包构建早于 #64，不含该字符串 | **x86 一致；ARM64 待重建复核** |
+| 保存失败单次可读提示（C-D4-01） | ARM64 源码提交含 #57；x86 D16 复测通过 | 一致 |
+
+## 6. 样例与资源一致性
 
 - 两套官方样例、`expected.json` 与 `README.md` 均在两个包的 `resources/resfile/share/caneda/samples/` 下。
 - 包内样例在 Windows 构建时为 CRLF；与仓库 Git LF 源文件不是逐字节一致。把 CRLF 归一化为 LF 后，`rc-lowpass.xsch`、`diode-rectifier.xsch`、`expected.json` 的 SHA-256 与 `tests/files/samples/` 完全一致。
 - B6 修复包额外包含 `samples/b6-missing-library.xsch` 负例，仅用于 #62 复测；正式发布包不随包下发。
 
-## 6. 材料声明逐项核对与修正
+## 7. 材料声明逐项核对与修正
 
 | 材料 | 原表述 | 包内/主线事实 | 处理 |
 |---|---|---|---|
@@ -74,7 +87,7 @@ x86_64 团队候选包内只有 `COPYING`（18,341 字节）与 `NGSPICE-COPYING
 | 开源清单 §2 | Qt/Qwt/libc++ 许可证全文未入包；libc++ 记为 Apache-2.0 WITH LLVM-exception | ARM64 预览包已带 QtBase/QtSvg/Qwt/SDK NOTICE；NOTICE 原文为 Legacy LLVM License（UIUC/NCSA BSD-like 或 MIT） | 更新为「ARM64 已入包；x86 调试包未带」，并更正 libc++ 许可证名称 |
 | 开源清单 §4 | 许可证全文入包列为待办 | ARM64 已完成 | 关闭该项，保留正式 signed 包复核 |
 
-## 7. 仍需组长处理的事项
+## 8. 仍需组长处理的事项
 
 1. **正式 release 包重建**：当前 ARM64 候选是 `debug=true`、`buildMode=debug`，且 `vendor` 未设置；需从 `main`（含 #57、#59、#64）重建 release 包并签名。
 2. **B6 修复在 ARM64 的复核**：当前 ARM64 预览包构建早于 #64，`libcaneda.so` 中没有 `Missing symbols` 字符串；正式包重建后需按 #62 步骤在 ARM64 模拟器复跑缺库提示与保存保留。
@@ -82,7 +95,7 @@ x86_64 团队候选包内只有 `COPYING`（18,341 字节）与 `NGSPICE-COPYING
 4. **Qt/Qwt 许可证确认**：Qt 按 LGPLv3 或商业授权的最终选择仍需组长确认；Qt 源码获取方式需写入商店页。
 5. **x86_64 包许可证文本**：若 x86_64 HAP 也作为分发物，应补 Qt/Qwt/SDK 许可证文本；若只用于模拟器验收，在交付说明中标注即可。
 
-## 8. 证据与命令
+## 9. 证据与命令
 
 原始输出见 `docs/evidence/c-d18/package-audit.log`。
 
