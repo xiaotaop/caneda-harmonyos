@@ -138,8 +138,15 @@ namespace Caneda
             return;
         }
 
-        setWindowTitle(tab->tabText() + QStringLiteral("[*] - ") + appName);
-        setWindowModified(view->document()->isModified());
+        const IDocument *document = view->document();
+        QString title = tab->tabText() + QStringLiteral("[*] - ") + appName;
+#ifdef Q_OS_OHOS
+        if (document->fileName().isEmpty()) {
+            title = appName + QStringLiteral("[*]");
+        }
+#endif
+        setWindowTitle(title);
+        setWindowModified(document->isModified());
     }
 
     /*!
@@ -1512,6 +1519,20 @@ namespace Caneda
     //! \brief Creates and initializes the menus.
     void MainWindow::initMenus()
     {
+#ifdef Q_OS_OHOS
+        // Specify both colors because the native style can paint the bar black
+        // while its items still inherit dark text.
+        menuBar()->setStyleSheet(QStringLiteral(R"(
+            QMenuBar {
+                background-color: #f3f5f8;
+                color: #152337;
+                border-bottom: 1px solid #d5dde7;
+            }
+            QMenuBar::item { background-color: transparent; }
+            QMenuBar::item:selected { background-color: #dce7f5; }
+            QMenuBar::item:pressed { background-color: #ccdcef; }
+        )"));
+#endif
         ActionManager* am = ActionManager::instance();
         QMenu *menu = nullptr;
         QMenu *subMenu = nullptr;
