@@ -323,3 +323,20 @@ D17 计划项「在最终候选包复跑两套样例」。完整记录见 `docs/
 - **两套样例在组长统一候选 HAP 上复跑通过**；C5 纹波基准与容差仍待确认。
 - **B6 修复通过设备复测**，成员 A 的独立复测仍待进行；复测包包含缺库负例样例，正式发布包不随包下发。
 - 未在本轮复跑 C6；未做正式签名、AGC 上传或材料终审；正式 arm64 构建与发布签名仍由组长完成。
+
+## D18 进展（2026-12-11）
+
+D18 计划项「复核材料与包内功能一致」。完整记录见 `docs/MEMBER_C_D18_MATERIAL_PACKAGE_AUDIT.md`。
+
+### 已完成
+
+- **包体复核**：以组长 D18 ARM64 Release APP `B4174E56…`（16,782,837 字节，内嵌 HAP `C33285D9…`）为主，对照 B6 复测 HAP `010FA1C7…`、D17 ARM64 预览包 `41330701…`、x86_64 团队候选 `27BFA52E…` 与 B6 修复包 `BC457C84…`，解包核对 `module.json`、库闭包、权限、样例与许可证文本。
+- **商店文案更新**：权限说明改为 D18 ARM64 Release APP 的 8 项；设备类型按 ARM64 `2in1` 与 x86 调试包 `tablet+2in1` 分别说明；移除已修复的 C-D4-01（保存失败重复提示）与 C-D4-02（缺库无提示）两条限制；补充 B6 缺库提示与保存保留行为。
+- **开源清单更新**：ARM64 Release APP 已带 QtBase/QtSvg LGPLv3+GPLv3、Qwt COPYING、HarmonyOS Native SDK NOTICE；原「许可证全文未入包」缺口对 ARM64 关闭；x86 Debug 包仍未带，标注为不上架包。libc++ 部分按 NOTICE 并列记录 Apache-2.0 WITH LLVM-exception 与 Legacy LLVM License 两种文本。
+- **样例核对**：两套样例、`expected.json`、`README.md` 均在包内；包内 Windows 构建为 CRLF，归一化 LF 后与仓库 `tests/files/samples/` 的 SHA-256 一致。
+
+### 结论边界
+
+- **材料已与已合并功能对齐**：C-D4-01、C-D4-02 不再作为已知限制；B6 修复在 x86 修复包上完成 PC 模拟器复测，主线已合并（#64）。
+- **D18 ARM64 Release APP 已核验包体**：`release`/`debug=false`、`2in1`、8 项权限，内嵌 HAP 含 #64 与 `Missing symbols`。重签名 APP `2A92BF9E…` 已通过华为 SDK 外层 APP 验签与 `release` / `app_gallery` Profile 核验，DevEco 日志 14:55:05 记录传输成功；未签名 APP `B4174E56…` 保留为取证基线。AGC 入库、合法性校验与 ARM64 运行复测待完成。`app.vendor` 可缺省，与 AGC 发布主体分开记录。
+- 材料终审、平板分发范围和 C5 纹波验收基准仍待确认。
