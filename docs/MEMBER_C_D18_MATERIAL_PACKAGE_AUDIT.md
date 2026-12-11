@@ -53,7 +53,7 @@ ARM64 预览包内 `resources/resfile/share/caneda/licenses/`：
 
 x86_64 团队候选包内只有 `COPYING`（18,341 字节）与 `NGSPICE-COPYING`（45,714 字节），没有 Qt/Qwt/SDK 许可证文本；x86_64 B6 修复包同样只有这两份。
 
-**结论**：**ARM64 预览包的 Qt/Qwt/libc++ 许可证文本缺口已补齐**；x86_64 调试包仍未带，若 x86 包不作为上架包分发，可不阻塞上架，但需在交付说明中写明。
+**结论**：**ARM64 预览包的 Qt/Qwt/libc++ 许可证文本缺口已补齐**；x86_64 调试包仍未带，若 x86 包不作为上架包分发，可不阻塞上架，但需在交付说明中写明。另核对到 libc++ 的许可证是 **Legacy LLVM License（UIUC/NCSA BSD-like 或 MIT 双许可）**，不是原先清单写的 Apache-2.0 WITH LLVM-exception，已按包内 `HarmonyOS-Native-SDK-NOTICE.txt` 原文更正。
 
 ## 5. 样例与资源一致性
 
@@ -71,7 +71,7 @@ x86_64 团队候选包内只有 `COPYING`（18,341 字节）与 `NGSPICE-COPYING
 | 商店文案 §5 | 18 项权限 | ARM64 发布候选 8 项；x86 调试包 18 项 | 权限表改为 ARM64 8 项，并注明 x86 调试包差异 |
 | 商店文案 §6 | 仅支持 x86_64 | ARM64 预览包已存在，成员 B 已在 ARM64 模拟器抽测两套样例与波形 | 改为「ARM64 发布候选 + x86_64 模拟器验收」，并限定文件读写在 x86_64 的覆盖范围 |
 | 开源清单 §1 | 被测包为 D10 `A2431C30…` | 已被 D17/D18 包取代 | 追加 D18 包体复核；保留 D10 作为历史 |
-| 开源清单 §2 | Qt/Qwt/libc++ 许可证全文未入包 | ARM64 预览包已带 QtBase/QtSvg/Qwt/SDK NOTICE | 更新为「ARM64 已入包；x86 调试包未带」 |
+| 开源清单 §2 | Qt/Qwt/libc++ 许可证全文未入包；libc++ 记为 Apache-2.0 WITH LLVM-exception | ARM64 预览包已带 QtBase/QtSvg/Qwt/SDK NOTICE；NOTICE 原文为 Legacy LLVM License（UIUC/NCSA BSD-like 或 MIT） | 更新为「ARM64 已入包；x86 调试包未带」，并更正 libc++ 许可证名称 |
 | 开源清单 §4 | 许可证全文入包列为待办 | ARM64 已完成 | 关闭该项，保留正式 signed 包复核 |
 
 ## 7. 仍需组长处理的事项

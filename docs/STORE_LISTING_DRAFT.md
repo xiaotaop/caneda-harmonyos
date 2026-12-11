@@ -88,7 +88,7 @@ Caneda 专注于易用与可移植，目标是覆盖从原理图输入到仿真�
 - 内置仿真引擎 ngspice 47：Modified BSD 为主，含 LGPLv2 / MIT / MPLv2.0 等子模块，许可证全文随包分发。
 - 界面框架 Qt 5.15.16：拟按 LGPL v3 分发（待组长确认），以独立 `.so` 入包；`arm64-v8a` 候选包已带 QtBase/QtSvg 的 LGPLv3 与 GPLv3 文本。
 - 图表库 Qwt 6.1.6：Qwt License 1.0（LGPL + 例外），以独立 `.so` 入包；`arm64-v8a` 候选包已带 `Qwt-6.1.6-COPYING.txt`。
-- LLVM libc++ 运行时：Apache-2.0 WITH LLVM-exception，由 `arm64-v8a` 包内的 `HarmonyOS-Native-SDK-NOTICE.txt` 覆盖。
+- LLVM libc++ 运行时：Legacy LLVM License（UIUC/NCSA BSD-like 或 MIT 双许可），由 `arm64-v8a` 包内的 `HarmonyOS-Native-SDK-NOTICE.txt` 覆盖。
 
 `x86_64` 调试包只带 Caneda 与 ngspice 的许可证文本，不用于上架；正式签名包重建后需重新核对许可证清单。
 

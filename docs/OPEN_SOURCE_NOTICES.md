@@ -24,7 +24,7 @@ D18 复核以组长 D17 ARM64 预览包 `caneda-1.0.0-arm64-v8a-preview-debug.ha
 | Qt 5 SVG | 5.15.16 | `libQt5Svg.so`、`plugins/imageformats/libqsvg.so`、`plugins/iconengines/libqsvgicon.so` | LGPL-3.0-only | ARM64 是：`QtSvg-LGPL-3.0.txt`（8,174）/ `QtSvg-GPL-3.0.txt`（35,147）；x86 调试包否 |
 | Qt for HarmonyOS 平台插件 | 5.15.16（`qtbase/src/plugins/platforms/ohos`） | `libqohos.so` | LGPL-3.0-only（源码头 `SPDX-License-Identifier: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only`） | 由 ARM64 包内 QtBase LGPLv3 文本覆盖；x86 调试包否 |
 | Qwt | 6.1.6 | `libqwt.so` | Qwt License 1.0（LGPL + 两项例外，见 §3） | ARM64 是：`Qwt-6.1.6-COPYING.txt`（27,946）；x86 调试包否 |
-| LLVM libc++ 运行时 | 随 DevEco Native SDK 26.0.0.105 | `libc++_shared.so` | Apache-2.0 WITH LLVM-exception | ARM64 是：`HarmonyOS-Native-SDK-NOTICE.txt`（1,251,589，含 LLVM/libc++ notices）；x86 调试包否 |
+| LLVM libc++ 运行时 | 随 DevEco Native SDK 26.0.0.105 | `libc++_shared.so` | Legacy LLVM License：UIUC/NCSA BSD-like 或 MIT 双许可（包内 `HarmonyOS-Native-SDK-NOTICE.txt` 原文） | ARM64 是：`HarmonyOS-Native-SDK-NOTICE.txt`（1,251,589，含 libc++/libc++abi notices）；x86 调试包否 |
 
 Qt 与 Qwt 的二进制均以独立 `.so` 入包，未对 Qt/Qwt 做修改。ARM64 候选包已带 QtBase/QtSvg LGPLv3/GPLv3、Qwt License 与 Native SDK NOTICE；x86_64 调试包未带这些文本，不作为上架包。签名发布包中「用户可用自行修改的 Qt 库替换本包所带库」这一 LGPLv3 要求是否成立，**尚待核实**（见 §3.4 与 §4）。
 
