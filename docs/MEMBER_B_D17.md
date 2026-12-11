@@ -25,6 +25,6 @@ Caneda 在鸿蒙 PC 上可以从原理图生成 SPICE 网表，使用内置的 n
 
 ## 统一候选包复验
 
-组长提供的 `caneda-d17-team-candidate-x86_64.hap` 源码为 `6ac2829ab22f4869e2d8b332e3f92b0ceaadeb1e`，包含 #57 与 #59，41,407,724 字节，发布 SHA-256 为 `27BFA52E072A02921FB987B215B21283E095469489BEC397A2CC764B5C333A23`。样例和故障恢复的统一包设备复验仍待完成。[组长附件](https://github.com/xiaotaop/caneda-harmonyos/pull/60#issuecomment-7576174311)
+组长提供的 `caneda-d17-team-candidate-x86_64.hap` 源码为 `6ac2829ab22f4869e2d8b332e3f92b0ceaadeb1e`，包含 #57 与 #59，41,407,724 字节，发布 SHA-256 为 `27BFA52E072A02921FB987B215B21283E095469489BEC397A2CC764B5C333A23`。成员 C 已在该统一包复跑两套样例并归档 RAW。ARM64 预览包的波形与错误恢复抽测见 [D18 记录](MEMBER_B_D18.md)。[组长附件](https://github.com/xiaotaop/caneda-harmonyos/pull/60#issuecomment-7576174311)
 
 安装后逐轮记录包哈希、API、ABI、运行目录和安装输出。每轮保存同一运行的波形截图、网表、日志和 RAW，按样例检查点复算，并从同一包完成重复仿真与中断后重试。[同包取证步骤](MEMBER_B_D12.md#同一候选-hap-的复验和取证)
