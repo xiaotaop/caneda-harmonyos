@@ -12,7 +12,7 @@
 3. **许可证**：读取各组件源码树内随附的许可证文件原文首段；Qt 组件按源码内 `SPDX-License-Identifier` 标注记录。
 4. **随包许可证文件**：确认 HAP 内是否已包含对应许可证全文。
 
-D18 复核以组长 D18 ARM64 未签名 Release APP `caneda-1.0.0-arm64-v8a-d18-unsigned.app`（16,782,837 字节，SHA-256 `B4174E564B446D5F2DEA16AE491CAE8F94E8AA89906D177BD96773F6CDE78188`；内嵌 HAP 41,364,043 字节，SHA-256 `C33285D92E9D2F3986683BA188306B4C10DDAA32BE236BE0E07801C59375451E`，`release`/`debug=false`、`2in1`、8 项权限、含 #64）为主；并用 ARM64 B6 复测 HAP `010FA1C7…`（41,402,876 字节）核对库与资源。另对照 D17 ARM64 预览包 `41330701…`、x86_64 团队候选 `27BFA52E…` 与 C 的 B6 修复包 `BC457C84…`。D10 调试包 `A2431C30…` 的旧记录保留为历史依据；发布签名后仍需重新核对。
+D18 复核以组长 D18 ARM64 未签名 Release APP `caneda-1.0.0-arm64-v8a-d18-unsigned.app`（16,782,837 字节，SHA-256 `B4174E564B446D5F2DEA16AE491CAE8F94E8AA89906D177BD96773F6CDE78188`；内嵌 HAP 41,364,043 字节，SHA-256 `C33285D92E9D2F3986683BA188306B4C10DDAA32BE236BE0E07801C59375451E`，`release`/`debug=false`、`2in1`、8 项权限、含 #64）为主；并用 ARM64 B6 复测 HAP `010FA1C7…`（41,402,876 字节）核对库与资源。另对照 D17 ARM64 预览包 `41330701…`、x86_64 团队候选 `27BFA52E…` 与 C 的 B6 修复包 `BC457C84…`。D10 调试包 `A2431C30…` 的旧记录保留为历史依据。D18 重签名 APP 为 `2A92BF9E7B23F8C99472EDF68C3EF3C5449BAE18D47B45AE4D3633497EB3BBC6`（构建号 1），已通过华为 SDK 外层验签与 Profile 核验；其包内清单以未签名基线 `B4174E56…` 为准，签名前后载荷条目一致。
 
 ## 2. 随包二进制组件
 
@@ -89,7 +89,7 @@ LGPLv3 的两项要求与当前状态：
 | ngspice 商标与署名 | Modified BSD 要求保留版权声明，已随包；是否需要额外署名段落待定 | 组长 |
 | 正式包复核 | 正式签名包出包后需重新解包核对本清单（尤其 `libngspice.so` 是否仍为关闭 XSPICE/OSDI 的构建） | 成员 C |
 | **包体复核来源** | D18 以 ARM64 Release APP `B4174E56…`/内嵌 HAP `C33285D9…` 为主、B6 复测 HAP `010FA1C7…`、D17 ARM64 预览包 `41330701…`、x86 团队候选 `27BFA52E…` 与 B6 修复包 `BC457C84…` 对照；D10 `A2431C30…` 与 D11 签名演练包保留为历史依据 | 成员 C（D18 已核） |
-| **正式签名包未产出** | D18 ARM64 Release APP 已是 `debug=false`、`buildMode=release` 且含 #64，但仍未签名；`app.vendor` 可缺省，AGC 发布主体单独记录 | 组长 |
+| **AGC 入库与合法性校验待确认** | D18 重签名 APP `2A92BF9E…` 已通过华为 SDK 外层 APP 验签与 `release` / `app_gallery` Profile 核验，签名前后 344 个条目逐字节一致，DevEco 日志 14:55:05 记录传输成功；未签名 APP `B4174E56…` 保留为取证基线。AGC 入库、合法性校验与 ARM64 运行待完成 | 组长 |
 | **ARM64 的 B6 复核** | D18 Release APP 内嵌 HAP 已含 #64 与 `Missing symbols`；需按 #62 在 ARM64 模拟器复跑运行路径 | 成员 C / 成员 A |
 | **libc++ 分发口径** | SDK NOTICE 同时含 Apache-2.0 WITH LLVM-exception 与 Legacy LLVM License；仅凭 NOTICE 不能认定唯一条款，需按 SDK 来源核实 | 组长 / 成员 C |
 | x86_64 包许可证文本 | 若 x86 HAP 也作为分发物，需补 Qt/Qwt/SDK 许可证文本；仅模拟器验收则在交付说明中标注 | 组长 |

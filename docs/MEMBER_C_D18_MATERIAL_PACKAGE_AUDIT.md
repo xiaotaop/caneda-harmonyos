@@ -3,7 +3,7 @@
 - 日期：2026-12-11
 - 分支：`docs/c-d18-material-package-audit`
 - 计划项：D18「复核材料与包内功能一致」
-- 结论：**商店文案与开源清单已按 D18 ARM64 Release APP 和已合并修复更新**；发现并修正多处过期表述。Release APP 已核验为 `release`/`debug=false` 且含 #64，但尚未签名，ARM64 运行验证待完成。
+- 结论：**商店文案与开源清单已按 D18 ARM64 Release APP 和已合并修复更新**；发现并修正多处过期表述。Release APP 已核验为 `release`/`debug=false` 且含 #64；重签名 APP `2A92BF9E…` 已通过验签并完成文件传输，AGC 入库与 ARM64 运行仍待确认。
 
 ## 1. 复核对象
 
@@ -16,7 +16,13 @@
 | `caneda-1.0.0-arm64-v8a-d18-b6-test-debug.hap` | 41,402,876 | `010FA1C7C56884745F953A647991E4DB37503BBE060A6DCF59C0B99C6E65D572` | ARM64 B6 复测 HAP；与内嵌 HAP 的库/资源一致，另含缺库负例 |
 | `entry-default-unsigned.hap`（B6 修复包） | 41,533,505 | `BC457C84A990ADEB90AFECD2D85BA48BE899109240A101F55F04BA9978504076` | C 的 #62 修复包，x86_64 Debug，含缺库负例 |
 
-包名均为 `com.caneda.desktop`，版本 `1.0.0 (1000000)`，`minAPIVersion=targetAPIVersion=260000026`（API 26）。D18 Release APP 为未签名产物，发布签名与 ARM64 模拟器运行仍待完成。
+包名均为 `com.caneda.desktop`，版本 `1.0.0 (1000000)`，`minAPIVersion=targetAPIVersion=260000026`（API 26）。
+
+### 1.1 发布签名与传输状态
+
+- **重签名 APP**：组长提供 D18 重签名 APP，SHA-256 `2A92BF9E7B23F8C99472EDF68C3EF3C5449BAE18D47B45AE4D3633497EB3BBC6`，包名 `com.caneda.desktop`、版本 `1.0.0 (1000000)`、构建号 `1`；已通过华为 SDK 外层 APP 验签与 `release` / `app_gallery` Profile 核验，签名前后 344 个条目逐字节一致。DevEco 日志于北京时间 14:55:05 记录文件传输成功。
+- **未签名 APP 基线**：`caneda-1.0.0-arm64-v8a-d18-unsigned.app`（`B4174E56…`）保留为取证基线，本记录的包内结构均以该未签名 APP 及内嵌 HAP 为准。
+- **待确认**：AGC 入库、合法性校验与 ARM64 模拟器/设备运行复测。重签名 APP 的 SHA 与验签结果由组长提供，C 未独立持有该文件复算。
 
 ## 2. 包体元数据对比
 
@@ -77,7 +83,7 @@ x86_64 团队候选包内只有 `COPYING`（18,341 字节）与 `NGSPICE-COPYING
 ## 6. 样例与资源一致性
 
 - 两套官方样例、`expected.json` 与 `README.md` 均在 x86 团队包、ARM64 预览包与 D18 Release APP 内嵌 HAP 的 `resources/resfile/share/caneda/samples/` 下。
-- D18 复测 HAP `010FA1C7…` 与 Release 内嵌 HAP `C33285D9…` 的 348 个同名条目中，除 `ets/modules.abc`（debug/release 编译产物）与 `pack.info`（构建元数据）外逐字节一致；复测 HAP 另含 `ets/sourceMaps.map` 与 `samples/b6-missing-library.xsch` 负例。
+- D18 复测 HAP `010FA1C7…` 与 Release 内嵌 HAP `C33285D9…` 的 348 个同名条目中，除 `ets/modules.abc`（debug/release 编译产物）、`module.json`（`app.debug` false/true、`app.buildMode` release/debug）与 `pack.info`（构建元数据）外逐字节一致；复测 HAP 另含 `ets/sourceMaps.map` 与 `samples/b6-missing-library.xsch` 负例。
 - 包内样例在 Windows 构建时为 CRLF；与仓库 Git LF 源文件不是逐字节一致。把 CRLF 归一化为 LF 后，`rc-lowpass.xsch`、`diode-rectifier.xsch`、`expected.json` 的 SHA-256 与 `tests/files/samples/` 完全一致。
 - B6 修复包额外包含 `samples/b6-missing-library.xsch` 负例，仅用于 #62 复测；正式 Release APP 不随包下发。
 
@@ -96,7 +102,7 @@ x86_64 团队候选包内只有 `COPYING`（18,341 字节）与 `NGSPICE-COPYING
 
 ## 8. 仍需组长处理的事项
 
-1. **发布签名与 ARM64 运行**：D18 ARM64 Release APP 已是 `debug=false` / `buildMode=release`，但仍未签名；需完成签名并在 ARM64 模拟器/设备上运行后再确认提审包结论（包体核验已完成）。
+1. **发布签名与传输已完成，AGC/ARM64 待确认**：D18 重签名 APP `2A92BF9E…` 已通过华为 SDK 外层 APP 验签与 `release` / `app_gallery` Profile 核验，DevEco 日志记录 14:55:05 文件传输成功；AGC 入库、合法性校验与 ARM64 模拟器/设备运行复测仍待完成。
 2. **B6 修复在 ARM64 的复测**：Release APP 内嵌 HAP 已含 #64 和 `Missing symbols`；需按 #62 步骤在 ARM64 模拟器复跑缺库提示、保存保留与重开。
 3. **发布主体与 vendor 分开记录**：`app.vendor` 按华为 `app.json5` 文档可为可选字段，x86 Debug 包值为 `example` 不代表发布主体；AGC 实际发布主体仍需组长填写并单独记录。
 4. **libc++ 分发口径**：SDK NOTICE 同时含 Apache-2.0 WITH LLVM-exception 与 Legacy LLVM License 文本；仅凭 NOTICE 不能认定唯一适用条款，需按 SDK 来源核实最终分发口径。
