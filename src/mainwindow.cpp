@@ -126,9 +126,10 @@ namespace Caneda
      */
     void MainWindow::updateWindowTitle()
     {
+        const QString appName = QGuiApplication::applicationDisplayName();
         Tab *tab = tabWidget()->currentTab();
         if(!tab) {
-            setWindowTitle(QString("Caneda"));
+            setWindowTitle(appName);
             return;
         }
 
@@ -137,7 +138,7 @@ namespace Caneda
             return;
         }
 
-        setWindowTitle(tab->tabText() + QString("[*] - Caneda"));
+        setWindowTitle(tab->tabText() + QStringLiteral("[*] - ") + appName);
         setWindowModified(view->document()->isModified());
     }
 
@@ -1408,7 +1409,12 @@ namespace Caneda
         connect(action, &QAction::triggered, qAction, &QAction::trigger);
         connect(action, &QAction::hovered,   qAction, &QAction::hover);
 
+#ifdef Q_OS_OHOS
+        action = am->createAction("helpAboutApp", QApplication::windowIcon(),
+                                  tr("&About %1...").arg(QGuiApplication::applicationDisplayName()));
+#else
         action = am->createAction("helpAboutApp", Caneda::icon("caneda"), tr("&About Caneda..."));
+#endif
         action->setStatusTip(tr("About the application"));
         action->setWhatsThis(tr("About\n\nAbout the application"));
         connect(action, &QAction::triggered, this, &MainWindow::about);

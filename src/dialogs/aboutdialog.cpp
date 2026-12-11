@@ -33,9 +33,16 @@ namespace Caneda
         ui.setupUi(this);
 
         // Header part of the dialog
+#ifdef Q_OS_OHOS
+        const QString displayName = QGuiApplication::applicationDisplayName();
+        setWindowTitle(tr("About %1").arg(displayName));
+        ui.labelIcon->setPixmap(QApplication::windowIcon().pixmap(64, 64));
+#else
+        const QString displayName = QStringLiteral("Caneda");
         ui.labelIcon->setPixmap(QPixmap(Caneda::imageDirectory() + "caneda.png"));
+#endif
 
-        ui.labelTitle->setText("<span style=\"font-weight:0;font-size:16pt;\">Caneda "
+        ui.labelTitle->setText("<span style=\"font-weight:0;font-size:16pt;\">" + displayName + " "
                                + Caneda::version() + "</span>");
 
         // Text of the license in a read-only text edit
