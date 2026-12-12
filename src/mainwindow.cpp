@@ -126,9 +126,10 @@ namespace Caneda
      */
     void MainWindow::updateWindowTitle()
     {
+        const QString appName = QGuiApplication::applicationDisplayName();
         Tab *tab = tabWidget()->currentTab();
         if(!tab) {
-            setWindowTitle(QString("Caneda"));
+            setWindowTitle(appName);
             return;
         }
 
@@ -137,8 +138,15 @@ namespace Caneda
             return;
         }
 
-        setWindowTitle(tab->tabText() + QString("[*] - Caneda"));
-        setWindowModified(view->document()->isModified());
+        const IDocument *document = view->document();
+        QString title = tab->tabText() + QStringLiteral("[*] - ") + appName;
+#ifdef Q_OS_OHOS
+        if (document->fileName().isEmpty()) {
+            title = appName + QStringLiteral("[*]");
+        }
+#endif
+        setWindowTitle(title);
+        setWindowModified(document->isModified());
     }
 
     /*!
@@ -1408,7 +1416,12 @@ namespace Caneda
         connect(action, &QAction::triggered, qAction, &QAction::trigger);
         connect(action, &QAction::hovered,   qAction, &QAction::hover);
 
+#ifdef Q_OS_OHOS
+        action = am->createAction("helpAboutApp", QApplication::windowIcon(),
+                                  tr("&About %1...").arg(QGuiApplication::applicationDisplayName()));
+#else
         action = am->createAction("helpAboutApp", Caneda::icon("caneda"), tr("&About Caneda..."));
+#endif
         action->setStatusTip(tr("About the application"));
         action->setWhatsThis(tr("About\n\nAbout the application"));
         connect(action, &QAction::triggered, this, &MainWindow::about);
@@ -1506,6 +1519,20 @@ namespace Caneda
     //! \brief Creates and initializes the menus.
     void MainWindow::initMenus()
     {
+#ifdef Q_OS_OHOS
+        // Specify both colors because the native style can paint the bar black
+        // while its items still inherit dark text.
+        menuBar()->setStyleSheet(QStringLiteral(R"(
+            QMenuBar {
+                background-color: #f3f5f8;
+                color: #152337;
+                border-bottom: 1px solid #d5dde7;
+            }
+            QMenuBar::item { background-color: transparent; }
+            QMenuBar::item:selected { background-color: #dce7f5; }
+            QMenuBar::item:pressed { background-color: #ccdcef; }
+        )"));
+#endif
         ActionManager* am = ActionManager::instance();
         QMenu *menu = nullptr;
         QMenu *subMenu = nullptr;

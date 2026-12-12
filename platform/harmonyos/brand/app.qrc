@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/harmonyos">
+        <file>app-icon.png</file>
+    </qresource>
+</RCC>

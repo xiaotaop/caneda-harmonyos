@@ -176,3 +176,20 @@ shows the component library and bundled RC schematic after launching with
 This smoke test covered installation, startup, library loading, and opening
 the bundled sample. Editing, saving, and ngspice execution were outside the
 smoke test.
+
+## HarmonyOS release identity
+
+The HarmonyOS application display name is **绘波电路**. The package
+identity is `com.caneda.desktop`. The display name and 216 × 216 icon in
+[`brand/`](brand/) are shared by the Stage manifest resources and the Qt
+desktop window. Upstream Caneda credits and licenses are retained.
+
+`prepare_hap.py --caneda` applies these resources automatically. To update
+a prepared Release Stage project, run the following before assembling it:
+
+```sh
+python platform/harmonyos/apply_brand.py <release-stage>
+```
+
+Use the same `brand/app-icon.png` for the AppGallery listing. Verify the
+Chinese name in the console before submitting the replacement package.
