@@ -35,15 +35,32 @@ namespace Caneda
         // Header part of the dialog
 #ifdef Q_OS_OHOS
         const QString displayName = QGuiApplication::applicationDisplayName();
-        setWindowTitle(tr("About %1").arg(displayName));
+        setWindowTitle(QStringLiteral("关于%1").arg(displayName));
         ui.labelIcon->setPixmap(QApplication::windowIcon().pixmap(64, 64));
-#else
-        const QString displayName = QStringLiteral("Caneda");
-        ui.labelIcon->setPixmap(QPixmap(Caneda::imageDirectory() + "caneda.png"));
-#endif
+        ui.labelTitle->setText(QStringLiteral("<span style=\"font-size:16pt;\">%1</span>")
+                               .arg(displayName.toHtmlEscaped()));
 
-        ui.labelTitle->setText("<span style=\"font-weight:0;font-size:16pt;\">" + displayName + " "
+        ui.labelAbout->setText(QStringLiteral(
+            "<p>鸿蒙电脑电路原理图编辑与仿真工具</p>"
+            "<p><b>开发者</b>　潘孝涛</p>"
+            "<p><a href=\"https://xiaotaop.github.io/caneda-harmonyos/privacy/\">隐私政策</a></p>"));
+        ui.tabWidget->setTabText(ui.tabWidget->indexOf(ui.tabAbout), QStringLiteral("关于"));
+        ui.tabWidget->setTabText(ui.tabWidget->indexOf(ui.tabAuthors), QStringLiteral("上游署名"));
+        ui.tabWidget->setTabText(ui.tabWidget->indexOf(ui.tabTranslators), QStringLiteral("上游翻译"));
+        ui.tabWidget->setTabText(ui.tabWidget->indexOf(ui.tabLicense), QStringLiteral("开源许可"));
+
+        auto *upstream = new QLabel(ui.tabAuthors);
+        upstream->setTextFormat(Qt::RichText);
+        upstream->setOpenExternalLinks(true);
+        upstream->setText(QStringLiteral(
+            "<p>基于开源项目 <a href=\"http://www.caneda.org\">Caneda</a> %1 移植。<br/>"
+            "© 2008-2024 Caneda development team</p>").arg(Caneda::version().toHtmlEscaped()));
+        ui.verticalLayout_3->insertWidget(1, upstream);
+#else
+        ui.labelIcon->setPixmap(QPixmap(Caneda::imageDirectory() + "caneda.png"));
+        ui.labelTitle->setText("<span style=\"font-weight:0;font-size:16pt;\">Caneda "
                                + Caneda::version() + "</span>");
+#endif
 
         // Text of the license in a read-only text edit
         QFile *file = new QFile(Caneda::baseDirectory() + "COPYING");
