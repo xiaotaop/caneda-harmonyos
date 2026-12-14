@@ -86,4 +86,6 @@ python3 tests/files/verify_samples.py --ngspice ngspice --keep rc-lowpass
 
 12/11 D18 在 ARM64 预览包抽测两套波形和缺少瞬态配置后的恢复，并在最新主分支桌面版复验 ngspice 中断。[D18 波形与错误恢复](MEMBER_B_D18.md)
 
+12/14 D21 在含 #64 的 ARM64 候选 HAP 上复跑两套样例和错误恢复，归档 1 kΩ、2 kΩ 演示对照及正式包待验项。[D21 仿真复测与归档](MEMBER_B_D21.md)
+
 参考 [ngspice 源码发布页](https://ngspice.sourceforge.io/download.html)、[ngspice Shared Library](https://ngspice.sourceforge.io/shared.html) 和 [Qt 5.15.16 鸿蒙移植说明](https://wiki.qt.io/Qt_for_HarmonyOS/Qt5.15.16_Open_Source_Release_for_HarmonyOS)。
