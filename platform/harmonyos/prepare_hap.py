@@ -5,6 +5,8 @@ from pathlib import Path
 import re
 import shutil
 
+from apply_brand import apply_brand
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -73,6 +75,7 @@ def main():
     (target_entry / "build-profile.json5").write_text(updated_profile, encoding="utf-8")
     if args.caneda:
         (output / app_profile).write_text(app_metadata, encoding="utf-8")
+        apply_brand(output)
     else:
         native_dir = target_entry / "src/main/caneda-probe"
         native_dir.mkdir()

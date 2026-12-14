@@ -26,6 +26,11 @@
 #include <QCommandLineParser>
 #include <QTranslator>
 
+#ifdef Q_OS_OHOS
+#include "harmonyos_brand.h"
+#include <QIcon>
+#endif
+
 int main(int argc,char *argv[])
 {
     // Configure the application
@@ -33,6 +38,10 @@ int main(int argc,char *argv[])
     app.setOrganizationName("Caneda");
     app.setApplicationName("Caneda");
     app.setApplicationVersion(Caneda::version());
+#ifdef Q_OS_OHOS
+    app.setApplicationDisplayName(QString::fromUtf8(CANEDA_HARMONYOS_DISPLAY_NAME));
+    app.setWindowIcon(QIcon(QStringLiteral(":/harmonyos/app-icon.png")));
+#endif
 
     // Load the translations
     QTranslator translator;

@@ -24,6 +24,17 @@ class PrepareHapTest(unittest.TestCase):
             (template / "AppScope/app.json5").write_text(
                 '{"app": {"bundleName": "com.ohos.ohosqttemplate"}}'
             )
+            app_strings = template / "AppScope/resources/base/element/string.json"
+            app_strings.parent.mkdir(parents=True)
+            app_strings.write_text('{"string": [{"name": "app_name", "value": "Caneda"}]}')
+            entry_strings = entry / "src/main/resources/base/element/string.json"
+            entry_strings.parent.mkdir(parents=True)
+            entry_strings.write_text('{"string": [{"name": "QAbility_label", "value": "Caneda"}]}')
+            localized = entry / "src/main/resources/en_US/element/string.json"
+            localized.parent.mkdir(parents=True)
+            localized.write_text(entry_strings.read_text())
+            module = entry / "src/main/module.json5"
+            module.write_text('{"icon": "$media:layered_image", "startWindowIcon": "$media:startIcon"}')
             output = root / "output"
             subprocess.run(
                 [sys.executable, str(Path(__file__).with_name("prepare_hap.py")),
@@ -33,6 +44,18 @@ class PrepareHapTest(unittest.TestCase):
             self.assertIn("libcaneda.so", (output / constants_path).read_text())
             app = json.loads((output / "AppScope/app.json5").read_text())
             self.assertEqual(app["app"]["bundleName"], "com.caneda.desktop")
+            for strings in (app_strings, entry_strings, localized):
+                branded = output / strings.relative_to(template)
+                data = json.loads(branded.read_text(encoding="utf-8"))
+                self.assertEqual(data["string"][0]["value"], "绘波电路")
+            module_data = json.loads((output / module.relative_to(template)).read_text())
+            self.assertEqual(module_data["icon"], "$media:caneda_app_icon")
+            self.assertEqual(module_data["startWindowIcon"], "$media:startIcon")
+            icon = Path(__file__).with_name("brand") / "app-icon.png"
+            for relative in ("AppScope/resources/base/media/app_icon.png",
+                             "entry/src/main/resources/base/media/caneda_app_icon.png",
+                             "entry/src/main/resources/base/media/startIcon.png"):
+                self.assertEqual((output / relative).read_bytes(), icon.read_bytes())
             module_profile = json.loads((output / "entry/build-profile.json5").read_text())
             self.assertEqual(module_profile["buildOption"], {"other": True})
 
